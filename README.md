@@ -6,13 +6,20 @@ You are a Blank, a plain white plaster figure. Copy colours from the room, paint
 
 ## Modes
 
-- **Hide:** survive two minutes while the computer Cleaner hunts you.
-- **Hunt:** you are the Cleaner. Find five painted Blanks before the time or the water runs out.
+- **Hide:** survive two and a half minutes while the computer Cleaner hunts you.
+- **Hunt:** you are the Cleaner. Find seven painted Blanks before the time or the water runs out.
 - **Pass & play:** paint yourself, then hand the device to a friend to find you.
 
 ## Maps
 
-Gallery After Hours, Downtown Dusk, Lantern Square Station and Blockytown Toy Shop.
+- **Gallery After Hours:** seven rooms, a library and a sculpture court
+- **Downtown Dusk:** a shopping street, alleys and a market square
+- **Lantern Square Station:** a platform, a train and a busy concourse
+- **Blockytown Toy Shop:** giant blocks, a castle, a plush jungle and an arcade
+
+## Painting and posing
+
+Copy a colour from the room or mix your own, then set the brush size and flow. Mirror paints both sides at once, and Turn spins your figure so you can reach its back. There are 20 poses, and Tilt leans any of them.
 
 ## Run it
 
@@ -26,6 +33,7 @@ There is no build step. Serve this folder with any static web server and open it
 | --- | --- |
 | WASD or arrows | Move |
 | Mouse drag | Look around |
+| Mouse wheel or pinch | Zoom |
 | Space | Jump |
 | E | Cling to a wall, or let go |
 | R | Poses |

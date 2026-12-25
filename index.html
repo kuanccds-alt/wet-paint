@@ -1,13 +1,13 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <title>Wet Paint</title>
-<meta name="claude:search" content="Wet Paint is a 3D hide-and-seek body-painting game for phone or computer. You play a plain white plaster figure, sample colours from the room, paint yourself to match, strike a pose and hide from the Cleaner, or play the Cleaner and hunt painted figures. Bright cartoon maps: art gallery, downtown street, subway station and toy shop. Prop hunt, chameleon, camouflage.">
+<meta name="claude:search" content="Wet Paint is a 3D hide-and-seek body-painting game for phone or computer. You play a plain white plaster figure, sample colours from the room, paint yourself to match, strike a pose and hide from the Cleaner, or play the Cleaner and hunt painted figures. Mix colours, turn the figure to paint every side and choose from 20 poses. Large cartoon maps: art gallery, downtown street and market, subway station and toy shop. Prop hunt, chameleon, camouflage.">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <link href="https://fonts.googleapis.com/css2?family=Chango&family=Figtree:wght@500;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
 </head><body>
 <canvas id="view" aria-label="Game view"></canvas>
-<div id="cross" hidden></div><div id="loupe" hidden></div>
+<div id="cross" hidden></div><div id="loupe" hidden><canvas width="11" height="11"></canvas></div><div id="ringc" hidden></div><div id="pop" role="status"></div>
 
 <section id="hud" hidden>
   <div class="bar"><button id="quit" class="sq" aria-label="Leave round">✕</button>
@@ -21,11 +21,16 @@
     <button id="aGo" class="go">I'm ready</button>
     <button id="aWhistle" class="wide">Whistle</button><button id="aJump">Jump</button><button id="aCling">Cling</button><button id="aPose">Pose</button><button id="aPaint">Paint</button><button id="aSpray" class="big">Spray</button>
   </div>
-  <div id="poses" class="sheet" hidden></div>
+  <div id="poses" class="sheet" hidden>
+    <div id="strip" role="group" aria-label="Poses"></div>
+    <div class="r"><label class="size">Tilt<input type="range" id="tiltR" min="-180" max="180" value="0"></label><button id="poseUp">Upright</button><button id="poseOk" class="go">Done</button></div>
+  </div>
   <div id="paint" class="sheet" hidden>
-    <div class="r"><label id="cur" title="Any colour"><input type="color" id="cin" value="#ff4b33" aria-label="Choose any colour"></label><div id="recent"></div><button id="dark">Darker</button><button id="light">Lighter</button></div>
-    <div class="r"><label class="size">Brush<input type="range" id="size" min="1" max="100" value="55"></label><button id="undo">Undo</button><button id="fill">Fill all</button></div>
-    <div class="r tools"><button id="tBrush" aria-pressed="true">Brush</button><button id="tPick" aria-pressed="false">Pick colour</button><button id="done" class="go">Done</button></div>
+    <div class="r"><button id="cur" aria-label="Mix a colour" aria-expanded="false"></button><div id="recent"></div><button id="mirror" aria-pressed="false">Mirror</button><button id="undo">Undo</button></div>
+    <div id="picker" hidden><div id="sv"><i id="svDot"></i></div><div id="hue"><i id="hueDot"></i></div></div>
+    <div id="sliders"><div class="r"><label class="size">Size<input type="range" id="size" min="0" max="100" value="50"></label><label class="size">Flow<input type="range" id="flow" min="12" max="100" value="100"></label></div>
+      <div class="r"><button id="tl" class="sq" aria-label="Turn left">↺</button><label class="size">Turn<input type="range" id="turn" min="-180" max="180" value="0"></label><button id="tr" class="sq" aria-label="Turn right">↻</button><button id="front">Front</button></div></div>
+    <div class="r tools"><button id="tBrush" aria-pressed="true">Brush</button><button id="tPick" aria-pressed="false">Copy</button><button id="tErase" aria-pressed="false">Erase</button><button id="fill">Fill</button><button id="done" class="go">Done</button></div>
   </div>
 </section>
 

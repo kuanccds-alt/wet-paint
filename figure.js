@@ -15,6 +15,7 @@ const PARTS = [
   { n: 'legL', x: 256, y: 256, w: 128, h: 256, pivot: [.08, .31, 0], limb: [.31, .068, .082] },
   { n: 'legR', x: 384, y: 256, w: 128, h: 256, pivot: [-.08, .31, 0], limb: [.31, .068, .082] },
 ];
+PARTS.forEach((p, i) => p.twin = [0, 1, 3, 2, 5, 4][i]);
 for (const p of PARTS) {
   if (p.limb) {
     const [L, r0, r1] = p.limb;                       // t=0 is the hand or foot, t=1 the joint
@@ -57,6 +58,14 @@ const POSES = {
   'Lie flat': { aL: [0, .1], aR: [0, .1], lL: [0, .05], lR: [0, .05], rx: -Math.PI / 2, y: .14, z: .5 },
   'Lie star': { aL: [0, 1.9], aR: [0, 1.9], lL: [0, .6], lR: [0, .6], rx: -Math.PI / 2, y: .14, z: .5 },
   Sideways: { aL: [0, .1], aR: [0, .1], lL: [0, .05], lR: [0, .05], rz: Math.PI / 2, y: .18, x: .5 },
+  Wave: { aL: [0, 2.6], aR: [0, .15], lL: [0, .08], lR: [0, .08], rz: -.06 },
+  Runner: { aL: [-1.2, .15], aR: [1.1, .15], lL: [1, .05], lR: [-1.1, .05], rx: .18 },
+  Kneel: { aL: [-.3, .2], aR: [-.3, .2], lL: [1.5, .05], lR: [-1.35, .08], y: -.2 },
+  Bow: { aL: [-.5, .1], aR: [-.5, .1], lL: [-.9, .03], lR: [-.9, .03], rx: .9, y: -.05, z: -.28 },
+  Zombie: { aL: [-1.5, .05], aR: [-1.5, .05], lL: [0, .05], lR: [0, .05] },
+  Flamingo: { aL: [0, 1.35], aR: [0, 1.35], lL: [0, 0], lR: [-1.4, .05] },
+  Arrow: { aL: [0, .75], aR: [0, .75], lL: [0, -.05], lR: [0, -.05] },
+  Lunge: { aL: [0, 1.57], aR: [0, .5], lL: [0, .95], lR: [0, .1], y: -.08, rz: .12 },
   Headstand: { aL: [0, 2.3], aR: [0, 2.3], lL: [0, .3], lR: [0, .3], rz: Math.PI, y: 1.02 },
 };
 
@@ -76,7 +85,8 @@ class Fig {
     this.lean = { value: new THREE.Vector4(0, 1, 0, 0) };
     this.lit.onBeforeCompile = sh => { sh.uniforms.lean = this.lean; sh.fragmentShader = 'uniform vec4 lean;\n' + sh.fragmentShader.replace('#include <normal_fragment_maps>', '#include <normal_fragment_maps>\nnormal = normalize(mix(normal, (viewMatrix * vec4(lean.xyz, 0.)).xyz, lean.w));'); };
     this.root = new THREE.Group(); this.squash = new THREE.Group(); this.body = new THREE.Group();
-    this.root.add(this.squash); this.squash.add(this.body); this.root.scale.setScalar(scale);
+    this.tilt = new THREE.Group(); this.tilt.position.y = .5; this.body.position.y = -.5; this.lean2 = 0; this.turn = 0; this.turned = 0;
+    this.root.add(this.squash); this.squash.add(this.tilt); this.tilt.add(this.body); this.root.scale.setScalar(scale);
     this.scale = scale; this.part = {}; this.meshes = [];
     for (const p of PARTS) {
       const g = new THREE.Group(); g.position.set(...p.pivot);
@@ -103,10 +113,13 @@ class Fig {
     P.legR.rotation.set(go('g', g.lR[0]) + sw, 0, -go('h', g.lR[1]));
     P.head.position.y = .62 + go('i', g.head || 0);
     this.body.rotation.set(go('j', g.rx || 0), 0, go('k', g.rz || 0));
-    this.body.position.set(go('l', g.x || 0), go('m', g.y || 0) + Math.abs(sw) * .04, go('n', g.z || 0));
-    this.sq = now ? (this.stuck ? .5 : 1) : lerp(this.sq, this.stuck ? .5 : 1, k);
+    this.body.position.set(go('l', g.x || 0), go('m', g.y || 0) + Math.abs(sw) * .04 - .5, go('n', g.z || 0));
+    // the turntable: lift off the wall and spin so every side can be painted
+    this.turned = now ? this.turn : lerp(this.turned, this.turn, k); const off = this.stuck ? Math.min(1, Math.abs(this.turned) * 1.6) : 0;
+    this.squash.position.set(-Math.sin(this.turned) * off * .42, 0, Math.cos(this.turned) * off * .42); this.tilt.rotation.z = go('o', this.lean2);
+    const flat = this.stuck ? lerp(.5, 1, off) : 1; this.sq = now ? flat : lerp(this.sq, flat, k);
     this.squash.scale.z = this.sq;
-    this.root.rotation.y = this.yaw;
+    this.root.rotation.y = this.yaw + this.turned;
     const lie = !this.stuck && Math.abs(g.rx || 0) > 1.2, L = this.lean.value;
     if (lie) L.set(0, 1, 0, .6); else if (this.stuck) L.set(Math.sin(this.yaw), 0, Math.cos(this.yaw), .72); else L.w = 0;
   }
@@ -122,24 +135,29 @@ class Fig {
   snap() { this.undo.push(this.data.slice()); if (this.undo.length > 10) this.undo.shift(); }
   back() { const s = this.undo.pop(); if (s) { this.data.set(s); this.dirty(); } return !!s; }
   // Paint every texel within r metres of a world point.
-  dab(w, r, c, alpha = 1) {
-    const d = this.data, R = r / this.scale, R2 = R * R, core = R2 * .72;
+  // soft 0..1 feathers the edge; mirror paints the matching spot on the other side.
+  dab(w, r, c, alpha = 1, soft = .25, mirror = false) {
+    const R = r / this.scale;
     for (const m of this.meshes) {
       const p = m.userData.p, l = _v.copy(w).applyMatrix4(_m.copy(m.matrixWorld).invert());
-      if (Math.abs(l.x) > R + .2 || Math.abs(l.z) > R + .2) continue;
-      for (let j = 0; j < p.h; j++) {
-        const dy = p.rowY[j] - l.y, dy2 = dy * dy; if (dy2 > R2) continue;
-        const rr = p.rowR[j]; let o = ((p.y + j) * TS + p.x) * 4;
-        for (let i = 0; i < p.w; i++, o += 4) {
-          const dx = rr * p.sin[i] - l.x, dz = rr * p.cos[i] - l.z, q = dx * dx + dy2 + dz * dz;
-          if (q > R2) continue;
-          const a = (q < core ? 1 : (R2 - q) / (R2 - core)) * alpha;
-          d[o] += (c[0] - d[o]) * a; d[o + 1] += (c[1] - d[o + 1]) * a; d[o + 2] += (c[2] - d[o + 2]) * a;
-        }
-      }
+      this.stamp(p, l, R, c, alpha, soft); if (mirror) { l.x = -l.x; this.stamp(PARTS[p.twin], l, R, c, alpha, soft); }
     }
     this.dirty();
   }
+  stamp(p, l, R, c, alpha, soft) {
+    const d = this.data, R2 = R * R, core = R2 * (1 - soft); if (Math.abs(l.x) > R + .2 || Math.abs(l.z) > R + .2) return;
+    for (let j = 0; j < p.h; j++) {
+      const dy = p.rowY[j] - l.y, dy2 = dy * dy; if (dy2 > R2) continue;
+      const rr = p.rowR[j]; let o = ((p.y + j) * TS + p.x) * 4;
+      for (let i = 0; i < p.w; i++, o += 4) {
+        const dx = rr * p.sin[i] - l.x, dz = rr * p.cos[i] - l.z, q = dx * dx + dy2 + dz * dz; if (q > R2) continue;
+        const a = (q < core ? 1 : (R2 - q) / (R2 - core)) * alpha;
+        for (let k = 0; k < 3; k++) d[o + k] = Math.round(d[o + k] + (c[k] - d[o + k]) * a);
+      }
+    }
+  }
+  // the paint colours on show, for coloured splashes
+  sample(n) { const o = []; for (let i = 0; i < n; i++) { const k = (Math.random() * TS * TS | 0) * 4; o.push([this.data[k], this.data[k + 1], this.data[k + 2]]); } return o; }
   // A random spot on the skin, in world space.
   skin(out) {
     const m = this.meshes[[0, 0, 0, 1, 1, 1, 2, 3, 4, 5][Math.random() * 10 | 0]], p = m.userData.p;

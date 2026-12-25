@@ -26,15 +26,18 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid 
 #acts button{min-height:52px;padding:0 6px}#acts .big{min-height:72px;background:var(--blue);color:#fff;font-size:18px;grid-column:1/-1}#acts .go{grid-column:1/-1;min-height:46px}
 #acts .wide{grid-column:1/-1}#aPaint{background:var(--blue);color:#fff}#acts #aPose,#acts #aPaint{min-height:64px}
 .sheet{position:absolute;left:50%;transform:translateX(-50%);bottom:12px;width:min(94vw,460px);background:#f4f2fb;border-radius:20px;padding:12px;box-shadow:0 5px 0 rgb(32 26 61/.35)}
-#paint{display:grid;gap:9px}#paint .tools button{flex:1}
-#poses:not([hidden]){display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
-#poses button{padding:0 4px;font-size:14px}
-#cur{flex:none;width:52px;height:52px;border-radius:50% 50% 50% 50%/60% 60% 40% 40%;box-shadow:0 0 0 3px #fff,0 0 0 6px var(--ink);margin:4px 6px;overflow:hidden;position:relative}
-#cur input{position:absolute;inset:0;width:100%;height:100%;opacity:0}
-#recent{flex:1;display:flex;gap:6px;flex-wrap:nowrap;overflow:hidden}#recent button{flex:none;width:30px;height:44px;min-height:44px;padding:0;border-radius:9px;box-shadow:inset 0 0 0 2px rgb(32 26 61/.25)}
+#paint{display:grid;gap:9px}#paint .tools{gap:6px}#paint .tools button{flex:1 1 auto;padding:0 8px}#paint .sq{flex:none}
+#strip{display:flex;gap:8px;overflow-x:auto;touch-action:pan-x;padding:2px 2px 10px;scroll-snap-type:x proximity}
+#strip button{flex:none;width:86px;padding:4px 2px 9px;font-size:13px;scroll-snap-align:center;background:#d9d6ee;touch-action:pan-x}#strip canvas{display:block;width:78px;height:78px;margin:0 auto 4px}#strip [aria-pressed=true]{background:var(--blue)}
+#cur{flex:none;width:48px;height:48px;padding:0;border-radius:50% 50% 50% 50%/60% 60% 40% 40%;box-shadow:0 0 0 3px #fff,0 0 0 6px var(--ink);margin:4px 6px}
+#recent{flex:1;display:flex;gap:6px;flex-wrap:nowrap;overflow:hidden}#recent button{flex:none;width:28px;height:44px;min-height:44px;padding:0;border-radius:9px;box-shadow:inset 0 0 0 2px rgb(32 26 61/.25)}
+#picker{display:grid;gap:12px;padding:2px 4px}#sv{position:relative;height:104px;border-radius:12px;touch-action:none;background-image:linear-gradient(transparent,#000),linear-gradient(90deg,#fff,transparent)}#hue{position:relative;height:28px;border-radius:14px;touch-action:none;background:linear-gradient(90deg,red,#ff0,#0f0,#0ff,#00f,#f0f,red)}#sv i,#hue i{position:absolute;width:24px;height:24px;margin:-12px;border-radius:50%;border:4px solid #fff;box-shadow:0 0 0 2px var(--ink);pointer-events:none}#hue i{top:14px}
+#sliders{display:grid;gap:3px}#front:disabled{opacity:.45}
 .size{flex:1;display:flex;gap:10px;align-items:center;font-weight:700;font-size:15px}input[type=range]{flex:1;width:100%;height:44px;accent-color:var(--blue)}
 #cross{position:fixed;left:50%;top:50%;width:26px;height:26px;margin:-13px;border:3px solid #fff;border-radius:50%;box-shadow:0 0 0 2px var(--ink);pointer-events:none}#cross::after{content:"";position:absolute;inset:8px;border-radius:50%;background:var(--red)}
-#loupe{position:fixed;width:74px;height:74px;margin:-104px 0 0 -37px;border-radius:50%;border:5px solid #fff;box-shadow:0 0 0 3px var(--ink);pointer-events:none}
+#loupe{position:fixed;width:92px;height:92px;margin:-124px 0 0 -46px;border-radius:50%;border:13px solid #fff;box-shadow:0 0 0 3px #fff,0 0 0 6px var(--ink);pointer-events:none;overflow:hidden}#loupe canvas{display:block;width:100%;height:100%;image-rendering:pixelated}
+#ringc{position:fixed;border:2px solid #fff;border-radius:50%;box-shadow:0 0 0 1.5px var(--ink),inset 0 0 0 1.5px var(--ink);pointer-events:none}
+#pop{position:fixed;left:0;right:0;top:27%;text-align:center;font:400 34px/1.1 Chango,sans-serif;color:var(--sun);text-shadow:0 3px 0 var(--ink),0 0 3px var(--ink),0 0 3px var(--ink);opacity:0;pointer-events:none}#pop.on{animation:pop 1.5s}@keyframes pop{0%{opacity:0;transform:scale(.4)}14%{opacity:1;transform:scale(1.15)}22%,75%{opacity:1;transform:none}100%{opacity:0;transform:translateY(-24px)}}@media(prefers-reduced-motion:reduce){#pop.on{animation-timing-function:steps(1)}}
 #menu{position:fixed;inset:0;display:flex;flex-direction:column;justify-content:space-between;align-items:center;gap:14px;padding:20px 14px 16px;overflow-y:auto;touch-action:pan-y}
 #menu header{text-align:center;color:#fff;text-shadow:0 2px 0 var(--ink),0 0 18px rgb(32 26 61/.8)}
 h1{font:400 clamp(44px,13vw,84px)/1 Chango,sans-serif;margin:0;text-shadow:0 5px 0 var(--red),0 9px 0 var(--ink)}
@@ -50,5 +53,5 @@ h1{font:400 clamp(44px,13vw,84px)/1 Chango,sans-serif;margin:0;text-shadow:0 5px
 h2{font:400 32px/1.08 Chango,sans-serif;margin:0;text-wrap:balance}#cover p{margin:0}
 #cs{display:flex;gap:8px}#cs:empty{display:none}#cs div{flex:1;background:#fff;border-radius:14px;padding:10px 4px;font-size:14px}#cs b{display:block;font:400 23px/1.2 Chango,sans-serif;color:var(--blue)}#cb{display:grid;gap:9px}
 @media(max-height:520px){#cover>div{padding:14px 18px;gap:9px;width:min(100%,560px)}#cb{grid-auto-flow:column;grid-auto-columns:1fr}h2{font-size:26px}#menu{flex-direction:row;align-items:center;padding:10px 20px}#menu header{flex:1}.card{flex:1.3;gap:7px;padding:10px;margin:auto}#modes button{min-height:48px}#modes small{display:none}#mapsel button{min-height:44px}#play{min-height:46px}
- .sheet{left:auto;right:10px;transform:none;width:min(48vw,400px)}#poses:not([hidden]){grid-template-columns:repeat(4,1fr)}#clock b{font-size:20px}#meter{top:66px}#dots{top:100px}#tip{top:auto;bottom:14px;max-width:34vw}#stick{bottom:14px;width:118px;height:118px}#stick i{left:31px;top:31px}#acts{bottom:12px;gap:7px}#acts button{min-height:44px}#acts .big{min-height:54px}
+ .sheet{left:auto;right:10px;transform:none;width:min(48vw,400px)}#pop{top:36%;font-size:28px}#paint{gap:5px}#sv{height:84px}#clock b{font-size:20px}#meter{top:66px}#dots{top:100px}#tip{top:auto;bottom:14px;max-width:34vw}#stick{bottom:14px;width:118px;height:118px}#stick i{left:31px;top:31px}#acts{bottom:12px;gap:7px}#acts button{min-height:44px}#acts .big{min-height:54px}
  #hud.painting .bar,#hud.painting #meter,#hud.painting #dots{right:50%}#hud.painting #meter,#hud.painting #dots{left:25%}#hud.painting #tip{left:25%}}

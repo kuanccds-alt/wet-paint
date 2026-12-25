@@ -78,6 +78,32 @@ tex('road', 512, 512, (g, w) => { R(g, '#7ccf7a', 0, 0, w, w); g.strokeStyle = '
 tex('toys', 512, 320, (g, w, h) => { R(g, '#b9793c', 0, 0, w, h); for (let r = 0; r < 3; r++) { const y = 12 + r * 104; R(g, '#7a4a22', 8, y, w - 16, 90); for (let i = 0; i < 7; i++) { const x = 45 + i * 70, c = pickOf(['#ff595e', '#ffca3a', '#8ac926', '#1982c4', '#b48cff', '#ff8fa8']), k = (i + r * 2) % 4; if (k === 0) { O(g, c, x, y + 58, 28); O(g, '#fff', x - 8, y + 48, 7); } else if (k === 1) { R(g, c, x - 26, y + 34, 52, 54); R(g, '#fff', x - 5, y + 34, 10, 54); R(g, '#fff', x - 26, y + 54, 52, 9); } else if (k === 2) { O(g, c, x, y + 66, 22, 24); O(g, c, x, y + 34, 18); O(g, c, x - 15, y + 20, 8); O(g, c, x + 15, y + 20, 8); O(g, '#222', x - 6, y + 32, 2.6); O(g, '#222', x + 6, y + 32, 2.6); } else { poly(g, c, x, y + 8, x + 22, y + 44, x + 22, y + 80, x - 22, y + 80, x - 22, y + 44); O(g, '#dff3ff', x, y + 48, 9); } } } });
 tex('rainbow', 640, 320, (g, w, h) => { R(g, '#bfe9ff', 0, 0, w, h); ['#ff595e', '#ff924c', '#ffca3a', '#8ac926', '#1982c4', '#6a4c93', '#bfe9ff'].forEach((c, i) => O(g, c, 320, 330, 270 - i * 28)); for (const [x, y] of [[70, 280], [570, 280], [120, 70], [540, 90]]) for (const q of [-30, 0, 30]) O(g, '#fff', x + q, y - (q ? 0 : 12), 30, 26); });
 
+// ---- textures for the larger wings
+tex('terrazzo', 256, 256, (g, w) => { R(g, '#e9e1d6', 0, 0, w, w); for (let i = 0; i < 260; i++) { g.save(); g.translate(rnd() * w, rnd() * w); g.rotate(rnd() * TAU); R(g, pickOf(['#c65b4a', '#2f6f73', '#e0aa3e', '#6d6875', '#b9aa98']), -4, -3, 5 + rnd() * 8, 4 + rnd() * 5); g.restore(); } });
+tex('carpet', 256, 256, (g, w) => { R(g, '#5c1a33', 0, 0, w, w); for (let y = 0; y < 4; y++) for (let x = 0; x < 4; x++) { const X = x * 64 + 32, Y = y * 64 + 32; poly(g, '#7d2745', X, Y - 30, X + 30, Y, X, Y + 30, X - 30, Y); poly(g, '#d8a63a', X, Y - 14, X + 14, Y, X, Y + 14, X - 14, Y); O(g, '#5c1a33', X, Y, 6); } });
+tex('library', 512, 384, (g, w, h) => { R(g, '#5a3320', 0, 0, w, h); for (let r = 0; r < 5; r++) { const y = 10 + r * 75; R(g, '#301a10', 10, y, w - 20, 64); let x = 14; while (x < w - 30) { const b = 8 + rnd() * 15, H = 40 + rnd() * 20, c = pickOf(['#8c2f39', '#2f5d62', '#c98b2b', '#e8dcc0', '#3b3f6b', '#5c7a3c', '#a44a3f']); R(g, c, x, y + 64 - H, b, H); R(g, '#e8c46a', x + 1.5, y + 64 - H + 8, b - 3, 3); R(g, '#e8c46a', x + 1.5, y + 52, b - 3, 2); x += b + 1; if (rnd() < .08) x += 14; } } });
+tex('stained', 384, 512, (g, w, h) => { R(g, '#1c1a28', 0, 0, w, h); const cs = ['#e4572e', '#ffc914', '#17bebb', '#3b5ba9', '#7b2d8b', '#76b041', '#f29ca3']; for (let r = 7; r > 0; r--) for (let i = 0; i < 12; i++) { g.fillStyle = cs[(i * 3 + r * 2) % 7]; g.strokeStyle = '#1c1a28'; g.lineWidth = 6; g.beginPath(); g.moveTo(192, 200); g.arc(192, 200, r * 38, i * TAU / 12 + r * .13, (i + 1) * TAU / 12 + r * .13); g.closePath(); g.fill(); g.stroke(); } g.strokeStyle = '#1c1a28'; g.lineWidth = 18; g.strokeRect(0, 0, w, h); });
+tex('tapestry', 512, 384, (g, w, h) => { R(g, '#24405c', 0, 0, w, h); for (let i = 0; i < 120; i++) { const x = rnd() * w, y = rnd() * h; O(g, pickOf(['#c9a24b', '#a63d40', '#dfe3d0', '#4f7c5a']), x, y, 4 + rnd() * 7); } for (const x of [130, 380]) { R(g, '#5a3d22', x - 9, 170, 18, 170); for (const [a, b, r] of [[0, 120, 62], [-46, 170, 40], [46, 170, 40]]) O(g, '#4f7c5a', x + a, b, r); for (let i = 0; i < 9; i++) O(g, '#a63d40', x - 50 + rnd() * 100, 80 + rnd() * 110, 8); } g.strokeStyle = '#c9a24b'; g.lineWidth = 26; g.strokeRect(13, 13, w - 26, h - 26); g.strokeStyle = '#a63d40'; g.lineWidth = 6; g.strokeRect(24, 24, w - 48, h - 48); });
+tex('navy', 128, 128, (g, w) => { R(g, '#2a3157', 0, 0, w, w); for (const [x, y] of [[32, 32], [96, 96]]) { poly(g, '#39427a', x, y - 24, x + 9, y, x, y + 24, x - 9, y); poly(g, '#39427a', x - 24, y, x, y - 9, x + 24, y, x, y + 9); O(g, '#c9a24b', x, y, 4); } });
+tex('coral', 256, 128, (g, w, h) => { R(g, '#e9806e', 0, 0, w, h); for (let i = 0; i < 9; i++) { g.strokeStyle = i % 2 ? '#f5a48f' : '#d2614f'; g.lineWidth = 6; g.beginPath(); for (let x = 0; x <= w; x += 8) g.lineTo(x, i * 16 + Math.sin(x / w * TAU * 2) * 6); g.stroke(); } });
+tex('grass', 256, 256, (g, w) => { R(g, '#5a9e4b', 0, 0, w, w); for (let i = 0; i < 700; i++) { const x = rnd() * w, y = rnd() * w; line(g, pickOf(['#4b8a3f', '#6fb35a', '#7cc065']), 2, x, y, x + rnd() * 6 - 3, y - 6 - rnd() * 6); } for (let i = 0; i < 26; i++) O(g, pickOf(['#fff', '#ffd84d', '#ff8fa8']), rnd() * w, rnd() * w, 3); });
+tex('cobble', 256, 256, (g, w) => { R(g, '#6e6259', 0, 0, w, w); for (let y = 0; y < 8; y++) for (let x = 0; x < 8; x++) O(g, pickOf(['#a3968a', '#b5a89a', '#918478', '#bfb1a0']), x * 32 + (y % 2 ? 16 : 0) + 8, y * 32 + 16, 14.5, 13.5); for (let y = 1; y < 8; y += 2) O(g, '#a3968a', 264, y * 32 + 16, 14.5, 13.5); });
+tex('court', 768, 512, (g, w, h) => { R(g, '#3a86c8', 0, 0, w, h); R(g, '#e8693f', 60, 50, w - 120, h - 100); g.strokeStyle = '#fff'; g.lineWidth = 7; g.strokeRect(60, 50, w - 120, h - 100); line(g, '#fff', 7, w / 2, 50, w / 2, h - 50); for (const [x, a] of [[60, -1], [w - 60, 1]]) { g.beginPath(); g.arc(x, h / 2, 150, a < 0 ? -TAU / 4 : TAU / 4, a < 0 ? TAU / 4 : TAU * .75); g.stroke(); R(g, '#ffd23f', a < 0 ? 60 : w - 170, h / 2 - 55, 110, 110); g.strokeRect(a < 0 ? 60 : w - 170, h / 2 - 55, 110, 110); } O(g, '#ffd23f', w / 2, h / 2, 62); g.beginPath(); g.arc(w / 2, h / 2, 62, 0, TAU); g.stroke(); });
+tex('fruit', 512, 160, (g, w, h) => { R(g, '#8a5a2c', 0, 0, w, h); for (let i = 0; i < 5; i++) { R(g, '#5f3b19', i * 102 + 6, 10, 92, 140); const c = ['#e63946', '#ff9f1c', '#8ac926', '#ffca3a', '#9b5de5'][i]; for (let y = 0; y < 5; y++) for (let x = 0; x < 4; x++) { O(g, c, i * 102 + 20 + x * 21, 26 + y * 26, 12); O(g, '#ffffff66', i * 102 + 16 + x * 21, 21 + y * 26, 3.5); } } });
+tex('truck', 768, 300, (g, w, h) => { R(g, '#2ec4b6', 0, 0, w, h); R(g, '#ff9f1c', 0, 230, w, 70); R(g, '#23344f', 250, 50, 330, 120); R(g, '#ffe8b0', 260, 60, 310, 100); for (let i = 0; i < 4; i++) { O(g, '#c97b3a', 300 + i * 75, 128, 28, 18); O(g, '#76b041', 300 + i * 75, 118, 26, 7); O(g, '#e63946', 300 + i * 75, 112, 22, 6); O(g, '#e0964a', 300 + i * 75, 98, 27, 15); } for (let i = 0; i < 11; i++) R(g, i % 2 ? '#fff' : '#e63946', 240 + i * 32, 20, 32, 30); T(g, 'BUN', 120, 90, 62, '#fff'); T(g, 'VOYAGE', 120, 150, 42, '#ffe8b0'); T(g, 'HOT & FRESH', 415, 205, 34, '#fff'); });
+tex('market', 512, 320, (g, w, h) => { const cs = ['#ffd166', '#ef476f', '#06d6a0', '#118ab2', '#fff3da']; for (let i = 0; i < 40; i++) { const x = (i % 8) * 64, y = (i / 8 | 0) * 64; R(g, cs[(i * 7 + (i / 8 | 0) * 2) % 5], x, y, 64, 64); poly(g, cs[(i * 3 + 1) % 5], x, y, x + 64, y, x, y + 64); } T(g, 'SUNDAY MARKET', 256, 160, 50, '#22223b'); });
+tex('lockers', 512, 320, (g, w, h) => { R(g, '#22303c', 0, 0, w, h); for (let y = 0; y < 4; y++) for (let x = 0; x < 8; x++) { const X = x * 64 + 3, Y = y * 80 + 3; R(g, ['#f2b632', '#e2533b', '#1f6f8b', '#2a9d8f'][(x * 3 + y * 5) % 4], X, Y, 58, 74); for (let k = 0; k < 3; k++) R(g, '#00000033', X + 12, Y + 12 + k * 8, 34, 4); O(g, '#22303c', X + 46, Y + 50, 5); } });
+tex('depart', 768, 300, (g, w, h) => { R(g, '#14181f', 0, 0, w, h); const t = ['NORTHWICK', 'PEAR HARBOUR', 'OLD OBSERVATORY', 'MILL LANE', 'GREENFINCH', 'SALT PIER']; t.forEach((n, i) => { R(g, i % 2 ? '#1d232d' : '#232b37', 14, 14 + i * 46, w - 28, 42); T(g, '1' + i + ':' + (i * 7 + 12), 30, 36 + i * 46, 28, '#ffd84d', '700 {}px monospace', 'left'); T(g, n, 160, 36 + i * 46, 28, '#ffd84d', '700 {}px monospace', 'left'); O(g, ['#e2334d', '#2a9d8f', '#1f4e9c'][i % 3], 700, 35 + i * 46, 13); }); });
+tex('flowers', 512, 320, (g, w, h) => { R(g, '#3d6b4f', 0, 0, w, h); for (let i = 0; i < 150; i++) { const x = rnd() * w, y = 10 + rnd() * 230, c = pickOf(['#ff6b8b', '#ffd84d', '#fff', '#b48cff', '#ff924c']), r = 7 + rnd() * 8; for (let k = 0; k < 5; k++) O(g, c, x + Math.cos(k * TAU / 5) * r * .7, y + Math.sin(k * TAU / 5) * r * .7, r * .6); O(g, '#7a4a22', x, y, r * .35); } for (let i = 0; i < 8; i++) poly(g, i % 2 ? '#c96f4a' : '#e08a5f', i * 64 + 4, 246, i * 64 + 60, 246, i * 64 + 52, 320, i * 64 + 12, 320); });
+tex('coffee', 512, 320, (g, w, h) => { R(g, '#5b3a29', 0, 0, w, h); R(g, '#f3dfc1', 0, 0, w, 76); T(g, 'SECOND SIP', 256, 40, 48, '#5b3a29'); R(g, '#2d1b12', 20, 92, 220, 208); for (let i = 0; i < 6; i++) { R(g, '#f3dfc1', 40, 112 + i * 30, 90 + (i * 37) % 60, 8); R(g, '#e0964a', 196, 112 + i * 30, 26, 8); } for (let r = 0; r < 2; r++) { R(g, '#8a5a3c', 260, 180 + r * 110, 236, 10); for (let i = 0; i < 4; i++) { R(g, ['#e2533b', '#fff', '#2a9d8f', '#f2b632'][(i + r) % 4], 272 + i * 58, 130 + r * 110, 40, 50); R(g, '#f3dfc1', 272 + i * 58, 148 + r * 110, 40, 12); } } });
+tex('booth', 256, 360, (g, w, h) => { R(g, '#ff5d8f', 0, 0, w, h); T(g, 'PHOTO', 128, 38, 50, '#fff'); R(g, '#22223b', 16, 74, 120, 270); for (let i = 0; i < 6; i++) R(g, i % 2 ? '#8338ec' : '#a56cf5', 16 + i * 20, 74, 20, 200); for (let i = 0; i < 4; i++) { R(g, '#fff', 158, 80 + i * 66, 76, 58); R(g, ['#ffd84d', '#4cc9f0', '#8ac926', '#ff924c'][i], 164, 86 + i * 66, 64, 46); O(g, '#fff', 196, 114 + i * 66, 14, 17); } });
+tex('hexfloor', 256, 222, (g, w, h) => { R(g, '#f4efe4', 0, 0, w, h); const hx = (x, y, c) => { const p = []; for (let k = 0; k < 6; k++) p.push(x + Math.cos(k * TAU / 6) * 40, y + Math.sin(k * TAU / 6) * 40); poly(g, c, ...p); }; for (let i = -1; i < 3; i++) for (let j = -1; j < 4; j++) { hx(i * 128, j * 74, j % 3 ? '#1f6f8b' : '#e2533b'); hx(i * 128 + 64, j * 74 + 37, j % 3 ? '#f2b632' : '#2a9d8f'); } });
+tex('castle', 512, 384, (g, w, h) => { R(g, '#c8b6e8', 0, 0, w, h); for (let y = 0; y < 8; y++) for (let x = -1; x < 8; x++) R(g, pickOf(['#b7a1df', '#d5c6f0', '#c2aee6']), x * 68 + (y % 2 ? 34 : 0) + 2, y * 48 + 2, 64, 44); R(g, '#6a4c93', 196, 200, 120, 184); O(g, '#6a4c93', 256, 200, 60); for (const x of [90, 420]) { R(g, '#3d2c63', x - 22, 120, 44, 70); O(g, '#3d2c63', x, 120, 22); } for (let i = 0; i < 5; i++) R(g, '#4b3570', 204 + i * 24, 200, 5, 184); });
+tex('jungle', 640, 384, (g, w, h) => { R(g, '#1f8a70', 0, 0, w, h); for (let i = 0; i < 60; i++) { g.save(); g.translate(rnd() * w, rnd() * h); g.rotate(rnd() * TAU); O(g, pickOf(['#2bb58f', '#16705a', '#58c98b', '#0f5c4a']), 0, 0, 62, 17); g.restore(); } for (const [x, y, c] of [[110, 250, '#ff924c'], [330, 130, '#ffca3a'], [540, 270, '#ff595e']]) { O(g, c, x, y, 48, 44); O(g, c, x - 36, y - 38, 16); O(g, c, x + 36, y - 38, 16); O(g, '#fff4dd', x, y + 14, 25, 19); O(g, '#222', x - 17, y - 8, 6); O(g, '#222', x + 17, y - 8, 6); O(g, '#222', x, y + 6, 8, 6); } });
+tex('arcade', 200, 360, (g, w, h) => { R(g, '#5a2ca0', 0, 0, w, h); R(g, '#ffca3a', 10, 10, 180, 46); T(g, 'ZAPPO', 100, 35, 34, '#5a2ca0'); R(g, '#101428', 18, 70, 164, 120); for (let i = 0; i < 9; i++) R(g, pickOf(['#4cc9f0', '#ff595e', '#8ac926', '#fff']), 28 + rnd() * 130, 80 + rnd() * 90, 14, 10); R(g, '#8a4de0', 0, 204, w, 44); O(g, '#ff595e', 60, 220, 13); for (let i = 0; i < 3; i++) O(g, ['#ffca3a', '#8ac926', '#4cc9f0'][i], 116 + i * 26, 226, 9); poly(g, '#ff595e', 0, 260, w, 300, w, 330, 0, 290); poly(g, '#ffca3a', 0, 295, w, 335, w, 360, 0, 325); });
+tex('puzzle', 256, 256, (g, w) => { const cs = ['#8ac926', '#1982c4', '#ff924c', '#ff8fa8']; for (let y = 0; y < 4; y++) for (let x = 0; x < 4; x++) R(g, cs[(x + y * 2 + (y >> 1)) % 4], x * 64, y * 64, 64, 64); for (let y = 0; y < 4; y++) for (let x = 0; x < 4; x++) { O(g, cs[(x + y * 2 + (y >> 1)) % 4], x * 64 + 64, y * 64 + 32, 10); O(g, cs[(x + y * 2 + (y >> 1)) % 4], x * 64 + 32, y * 64 + 64, 10); } });
+tex('plush', 512, 320, (g, w, h) => { R(g, '#ffe3ec', 0, 0, w, h); for (let r = 0; r < 3; r++) { R(g, '#ff8fa8', 0, 96 + r * 106, w, 10); for (let i = 0; i < 8; i++) { const x = 34 + i * 63, y = 66 + r * 106, c = pickOf(['#b5713a', '#8d99ae', '#ffca3a', '#b48cff', '#fff', '#7ac7a0']); O(g, c, x - 13, y - 34, 8, i % 2 ? 18 : 8); O(g, c, x + 13, y - 34, 8, i % 2 ? 18 : 8); O(g, c, x, y + 14, 22, 18); O(g, c, x, y - 16, 19); O(g, '#222', x - 7, y - 18, 2.6); O(g, '#222', x + 7, y - 18, 2.6); O(g, '#ff595e', x, y - 9, 3.6, 2.6); } } });
+
 const MAPS = {};
 const matCache = {};
 function material(name) {
@@ -89,7 +115,7 @@ function material(name) {
 
 class World {
   constructor(def) {
-    this.def = def; this.group = new THREE.Group(); this.sol = []; this.buf = {}; this.meshes = []; seed = 42;
+    this.def = def; this.o = [0, 0]; this.group = new THREE.Group(); this.sol = []; this.buf = {}; this.meshes = []; seed = 42;
     def.build(this);
     for (const [k, b] of Object.entries(this.buf)) {
       const g = new THREE.BufferGeometry();
@@ -100,16 +126,17 @@ class World {
     }
     this.buf = null; this.grid();
   }
+  at0(x, z) { this.o = [x, z]; return this; }   // everything built next is shifted by this much
   add(geo, name, color, uvFn, noCast) {
     const b = this.buf[name + (noCast ? '|1' : '')] ||= { p: [], n: [], u: [], c: [], i: [] }, o = b.p.length / 3, col = new THREE.Color(color || '#fff');
     const P = geo.attributes.position, N = geo.attributes.normal, U = geo.attributes.uv;
     for (let i = 0; i < P.count; i++) {
       const p = [P.getX(i), P.getY(i), P.getZ(i)], n = [N.getX(i), N.getY(i), N.getZ(i)];
-      b.p.push(...p); b.n.push(...n); b.c.push(col.r, col.g, col.b); b.u.push(...(uvFn ? uvFn(p, n) : [U.getX(i), U.getY(i)]));
+      b.p.push(p[0] + this.o[0], p[1], p[2] + this.o[1]); b.n.push(...n); b.c.push(col.r, col.g, col.b); b.u.push(...(uvFn ? uvFn(p, n) : [U.getX(i), U.getY(i)]));
     }
     for (let i = 0; i < geo.index.count; i++) b.i.push(geo.index.getX(i) + o);
   }
-  hit(x, y, z, w, h, d) { this.sol.push({ x0: x - w / 2, x1: x + w / 2, y0: y, y1: y + h, z0: z - d / 2, z1: z + d / 2 }); }
+  hit(x, y, z, w, h, d) { x += this.o[0]; z += this.o[1]; this.sol.push({ x0: x - w / 2, x1: x + w / 2, y0: y, y1: y + h, z0: z - d / 2, z1: z + d / 2 }); }
   // box: centred on x,z, standing on y
   B(x, y, z, w, h, d, o = {}) {
     if (typeof o === 'string') o = { c: o };
@@ -124,7 +151,7 @@ class World {
   }
   S(x, y, z, r, o = {}) {
     if (typeof o === 'string') o = { c: o };
-    const g = new THREE.SphereGeometry(r, 20, 14); g.scale(1, o.sy || 1, 1); g.translate(x, y, z);
+    const g = new THREE.SphereGeometry(r, r < .25 ? 12 : 20, r < .25 ? 8 : 14); g.scale(1, o.sy || 1, 1); g.translate(x, y, z);
     this.add(g, o.m || 'plain', o.c); if (o.solid !== false) this.hit(x, y - r, z, r * 1.6, r * 2, r * 1.6); return this;
   }
   // picture on a wall, facing n (-z), s (+z), e (+x) or w (-x); x,z is a point on the wall face
@@ -135,11 +162,21 @@ class World {
   }
   floor(x, z, w, d, m, s, y = 0) { const g = new THREE.PlaneGeometry(w, d); g.rotateX(-TAU / 4); g.translate(x, y, z); this.add(g, m, '#fff', p => [p[0] / s, p[2] / s], true); return this; }
   ceil(x, y, z, w, d, c) { const g = new THREE.PlaneGeometry(w, d); g.rotateX(TAU / 4); g.translate(x, y, z); this.add(g, 'plain', c, null, true); return this; }
-  // walls with a different finish on each side; low/high are the -/+ sides
-  wallX(x, z0, z1, h, lo, hi, s = 1.6) { z0 -= .03; z1 += .03; this.B(x - .1, 0, (z0 + z1) / 2, .2, h, z1 - z0, { m: lo, s }); this.B(x + .1, 0, (z0 + z1) / 2, .2, h, z1 - z0, { m: hi, s }); this.trim(x, (z0 + z1) / 2, .44, z1 - z0 + .04); return this; }
-  wallZ(z, x0, x1, h, lo, hi, s = 1.6) { x0 -= .03; x1 += .03; this.B((x0 + x1) / 2, 0, z - .1, x1 - x0, h, .2, { m: lo, s }); this.B((x0 + x1) / 2, 0, z + .1, x1 - x0, h, .2, { m: hi, s }); this.trim((x0 + x1) / 2, z, x1 - x0 + .04, .44); return this; }
+  // Walls with a different finish on each side; lo/hi are the -/+ sides. gaps are doorways [from, to].
+  wallX(x, z0, z1, h, lo, hi, s = 1.6, gaps = []) {
+    const run = (a, b, y, top) => { for (const [k, m] of [[-.1, lo], [.1, hi]]) this.B(x + k, y, (a + b) / 2, .2, top - y, b - a, { m, s }); if (!y) this.trim(x, (a + b) / 2, .44, b - a + .04); };
+    let a = z0 - .03; for (const [g, e] of gaps) { run(a, g, 0, h); run(g, e, 2.6, h); a = e; } run(a, z1 + .03, 0, h); return this;
+  }
+  wallZ(z, x0, x1, h, lo, hi, s = 1.6, gaps = []) {
+    const run = (a, b, y, top) => { for (const [k, m] of [[-.1, lo], [.1, hi]]) this.B((a + b) / 2, y, z + k, b - a, top - y, .2, { m, s }); if (!y) this.trim((a + b) / 2, z, b - a + .04, .44); };
+    let a = x0 - .03; for (const [g, e] of gaps) { run(a, g, 0, h); run(g, e, 2.6, h); a = e; } run(a, x1 + .03, 0, h); return this;
+  }
   trim(x, z, w, d) { if (this.def.trim) this.B(x, 0, z, w, .16, d, { c: this.def.trim, solid: false }); }
   plant(x, z, k = 1) { this.C(x, 0, z, .24 * k, .45 * k, { c: '#d96c47', r2: .32 * k }); for (let i = 0; i < 5; i++) this.S(x + Math.cos(i * 1.3) * .2 * k, (.75 + i * .13) * k, z + Math.sin(i * 1.3) * .2 * k, .3 * k, { m: 'leaves', solid: false }); }
+  bench(x, z, c = '#8a5530', turn) { const [w, d] = turn ? [.55, 1.9] : [1.9, .55]; this.B(x, .38, z, w, .12, d, c); for (const k of [-.75, .75]) this.B(x + (turn ? 0 : k), 0, z + (turn ? k : 0), turn ? .5 : .12, .38, turn ? .12 : .5, '#22202a'); return this; }
+  statue(x, z, h, c = '#f4f2ee') { this.B(x, 0, z, .9, h, .9, '#f3f0ea'); this.S(x, h + .48, z, .2, { c, sy: 1.3, solid: false }).S(x, h + .84, z, .17, { c, sy: 1.1, solid: false }); for (const k of [-1, 1]) this.C(x + k * .08, h, z, .06, .35, { c, solid: false }).C(x + k * .22, h + .35, z, .045, .35, { c, solid: false }); return this; }
+  // which way the nearest solid surface faces at a point
+  normal(p) { let bd = Math.abs(p.y), n = [0, 1, 0]; for (const b of this.sol) { if (p.x < b.x0 - .05 || p.x > b.x1 + .05 || p.y < b.y0 - .05 || p.y > b.y1 + .05 || p.z < b.z0 - .05 || p.z > b.z1 + .05) continue; for (const [d, q] of [[p.x - b.x0, [-1, 0, 0]], [b.x1 - p.x, [1, 0, 0]], [p.y - b.y0, [0, -1, 0]], [b.y1 - p.y, [0, 1, 0]], [p.z - b.z0, [0, 0, -1]], [b.z1 - p.z, [0, 0, 1]]]) if (Math.abs(d) < bd) { bd = Math.abs(d); n = q; } } return new THREE.Vector3(...n); }
   // is a circle of radius r at (x,z), spanning y0..y1, inside anything solid?
   blocked(x, z, y0, y1, r, skip) {
     const s = this.def.size; if (Math.abs(x) > s[0] / 2 - r || Math.abs(z) > s[1] / 2 - r) return true;
@@ -200,40 +237,58 @@ class World {
 }
 
 MAPS.gallery = {
-  name: 'Gallery After Hours', blurb: 'Four painted rooms. Climb into a frame or pose as a statue.', size: [26, 20], start: [6.5, 1.2], entry: [11.5, 8.5],
-  sky: ['#1b2140', '#39406b'], amb: 2.15, hemi: ['#fff6e8', '#b98d6a', .75], sun: ['#fff1d8', 1.5, [6, 14, 4]], trim: '#3b2a24', cam: [10.6, 1.7, -.9, 5, 1.2, -8],
+  name: 'Gallery After Hours', blurb: 'Seven rooms, a library and a sculpture court. Climb into a frame or pose as a statue.', size: [40, 30], start: [-.5, -3.8], entry: [18.6, 13.4],
+  sky: ['#1b2140', '#39406b'], amb: 2.15, hemi: ['#fff6e8', '#b98d6a', .75], sun: ['#fff1d8', 1.5, [6, 14, 4]], trim: '#3b2a24', cam: [3.6, 1.7, -5.9, -2, 1.2, -13],
   build(w) {
-    const H = 4;
-    w.floor(-6.5, -5, 13, 10, 'marble', 2).floor(6.5, 5, 13, 10, 'marble', 2).floor(6.5, -5, 13, 10, 'parquet', 1.6).floor(-6.5, 5, 13, 10, 'parquet', 1.6).ceil(0, H, 0, 26, 20, '#d9d2c6');
-    w.wallZ(-9.9, -13, 0, H, 'damask', 'damask').wallZ(-9.9, 0, 13, H, 'teal', 'teal').wallZ(9.9, -13, 0, H, 'mustard', 'mustard').wallZ(9.9, 0, 13, H, 'plaster', 'plaster');
-    w.wallX(-12.9, -10, 0, H, 'damask', 'damask').wallX(-12.9, 0, 10, H, 'mustard', 'mustard').wallX(12.9, -10, 0, H, 'teal', 'teal').wallX(12.9, 0, 10, H, 'plaster', 'plaster');
+    const H = 4; w.at0(-7, -5);
+    w.floor(-6.5, -5, 13, 10, 'marble', 2).floor(6.5, 5, 13, 10, 'marble', 2).floor(6.5, -5, 13, 10, 'parquet', 1.6).floor(-6.5, 5, 13, 10, 'parquet', 1.6).ceil(7, H, 5, 40, 30, '#d9d2c6');
+    w.wallZ(-9.9, -13, 0, H, 'damask', 'damask').wallZ(-9.9, 0, 13, H, 'teal', 'teal').wallZ(9.9, -13, 0, H, 'mustard', 'navy', 1.6, [[-7.4, -5.4]]).wallZ(9.9, 0, 13, H, 'plaster', 'navy', 1.6, [[5.9, 8]]);
+    w.wallX(-12.9, -10, 0, H, 'damask', 'damask').wallX(-12.9, 0, 10, H, 'mustard', 'mustard').wallX(12.9, -10, 0, H, 'teal', 'coral', 1.6, [[-4.4, -1.6]]).wallX(12.9, 0, 10, H, 'plaster', 'coral', 1.6, [[5.6, 8.2]]);
     w.wallX(0, -9.7, -6.6, H, 'damask', 'teal').wallX(0, -3.6, -.2, H, 'damask', 'teal').wallX(0, .2, 3.6, H, 'mustard', 'plaster').wallX(0, 6.6, 9.7, H, 'mustard', 'plaster');
     w.wallZ(0, -12.7, -8.6, H, 'damask', 'mustard').wallZ(0, -5.6, .2, H, 'damask', 'mustard').wallZ(0, -.2, 5.6, H, 'teal', 'plaster').wallZ(0, 8.6, 12.7, H, 'teal', 'plaster');
     const gold = '#d8a63a', blk = '#22202a', wh = '#f8f5ee', wd = '#7a4a28';
     // red room
     w.P(-9, 1.0, -9.7, 2.4, 1.6, 's', 'art3', gold).P(-4.5, .5, -9.7, 2, 2.5, 's', 'art5', gold).P(-12.7, .7, -6.5, 3, 2, 'e', 'art6', gold).P(-12.7, .9, -2.6, 1.6, 2, 'e', 'art9', gold).P(-.2, .6, -1.9, 1.7, 2.1, 'w', 'art2', gold).P(-3, .9, -.2, 2.4, 1.5, 'n', 'art3', gold);
     // teal room
-    w.P(3.4, .5, -9.7, 3.6, 2.4, 's', 'art1', blk).P(9, .4, -9.7, 2.6, 2.6, 's', 'art11', blk).P(12.7, .6, -6.8, 3.4, 2, 'w', 'art10', blk).P(12.7, .6, -2.6, 2, 2, 'w', 'art7', blk).P(.2, .5, -8.2, 2.2, 2.2, 'e', 'art4', blk).P(2.8, .7, -.2, 3, 2, 'n', 'art8', blk);
+    w.P(3.4, .5, -9.7, 3.6, 2.4, 's', 'art1', blk).P(9, .4, -9.7, 2.6, 2.6, 's', 'art11', blk).P(12.7, .6, -6.8, 3.4, 2, 'w', 'art10', blk).P(.2, .5, -8.2, 2.2, 2.2, 'e', 'art4', blk).P(2.8, .7, -.2, 3, 2, 'n', 'art8', blk);
     // yellow room
     w.P(-9.5, .5, 9.7, 3.6, 2.2, 'n', 'art10', wh).P(-4, .5, 9.7, 2.4, 2.4, 'n', 'art7', wh).P(-12.7, .5, 3, 2.6, 2.6, 'e', 'art4', wh).P(-12.7, .5, 7.4, 2, 2.5, 'e', 'art2', wh).P(-.2, .6, 2, 2, 2, 'w', 'art11', wh).P(-2.9, .6, .2, 3, 2, 's', 'art6', wh);
     // white room
-    w.P(3.6, .3, 9.7, 4.2, 2.8, 'n', 'art8', wd).P(9.2, .5, 9.7, 2, 2.5, 'n', 'art9', wd).P(12.7, .4, 3.2, 3.6, 2.4, 'w', 'art1', wd).P(.2, .6, 2, 1.8, 2.2, 'e', 'art5', wd).P(3, .7, .2, 3.4, 2, 's', 'art3', wd).P(12.7, .6, 7.6, 2, 2, 'w', 'art11', wd);
+    w.P(3.6, .3, 9.7, 4.2, 2.8, 'n', 'art8', wd).P(9.2, .5, 9.7, 2, 2.5, 'n', 'art9', wd).P(12.7, .4, 3.2, 3.6, 2.4, 'w', 'art1', wd).P(.2, .6, 2, 1.8, 2.2, 'e', 'art5', wd).P(3, .7, .2, 3.4, 2, 's', 'art3', wd);
     // sculpture
-    const plinth = (x, z, h = .6, c = '#f3f0ea') => w.B(x, 0, z, .9, h, .9, c);
-    const statue = (x, z, h) => { plinth(x, z, h); const c = '#f4f2ee'; w.S(x, h + .48, z, .2, { c, sy: 1.3, solid: false }).S(x, h + .84, z, .17, { c, sy: 1.1, solid: false }).C(x - .08, h, z, .06, .35, { c, solid: false }).C(x + .08, h, z, .06, .35, { c, solid: false }).C(x - .22, h + .35, z, .045, .35, { c, solid: false }).C(x + .22, h + .35, z, .045, .35, { c, solid: false }); };
+    const plinth = (x, z, h = .6, c = '#f3f0ea') => w.B(x, 0, z, .9, h, .9, c), statue = (x, z, h) => w.statue(x, z, h);
     statue(-9.5, -5, .5); statue(-7.3, -5, .5); statue(3.8, 6.2, .5); statue(8.4, 6.2, .5); statue(6.1, 3.6, .7); plinth(-5.1, -5, .5);
     plinth(4, -5, .5); w.S(4, 1, -5, .5, '#e4572e'); plinth(6.6, -5, .5); w.B(6.6, .5, -5, .7, .9, .7, '#ffc914'); plinth(9.2, -5, .5); w.C(9.2, .5, -5, .45, 1.1, { c: '#17bebb', r2: .02 });
     for (let i = 0; i < 5; i++) w.B(-7 + (i % 2) * .16, i * .55, 5 - (i % 3) * .1, 1.5 - i * .22, .55, 1.5 - i * .22, ['#e4572e', '#17bebb', '#ffc914', '#3b5ba9', '#f29ca3'][i]);
     for (const [x, z] of [[-9.8, -7.6], [6.5, -7.6], [-3.4, 7.2], [10.6, 5]]) { w.B(x, .38, z, 1.9, .12, .55, '#8a5530'); w.B(x - .75, 0, z, .12, .38, .5, blk); w.B(x + .75, 0, z, .12, .38, .5, blk); }
     w.plant(-12.1, -9.1); w.plant(12.1, -9.1); w.plant(-12.1, 9.1); w.plant(12.1, 9.1); w.plant(-.8, -9.1, .8); w.plant(.8, 9.1, .8);
+    for (const [x, z, m] of [[-10.6, -2.9, 'art7'], [-3.6, -7.4, 'art1'], [3, -2.4, 'art2'], [10, -7.4, 'art9'], [-10.4, 6.6, 'art3'], [-3.6, 3, 'art8'], [10.4, 2.2, 'art10']]) { w.B(x, 0, z, .16, 2.4, 2, '#f3f0ea'); w.P(x + .08, .5, z, 1.5, 1.5, 'e', m, blk).P(x - .08, .5, z, 1.5, 1.5, 'w', m, blk); }
+    // east wing: stained glass and colour columns
+    w.at0(0, 0); w.floor(13, -5, 14, 20, 'terrazzo', 2).floor(0, 10, 40, 10, 'carpet', 2.4);
+    w.wallZ(-14.9, 6, 20, H, 'coral', 'coral').wallX(19.9, -15, 5, H, 'coral', 'coral').wallZ(4.9, 6, 20, H, 'coral', 'navy', 1.6, [[11.5, 14.5]]).wallZ(-5, 9.5, 16.5, H, 'coral', 'coral');
+    [8, 11.2, 14.4, 17.6].forEach((x, i) => w.P(x, .5, -14.7, 2.1, 2.8, 's', i % 2 ? 'stained' : 'art5', gold)); [-12, -8.4, -1.4, 2.2].forEach((z, i) => w.P(19.7, .4, z, 2.4, 2.9, 'w', i % 2 ? 'art2' : 'stained', gold));
+    w.P(11.2, .5, -5.2, 2.8, 2.1, 'n', 'art6', gold).P(14.9, .5, -5.2, 2.6, 2.1, 'n', 'art1', gold).P(13, .4, -4.8, 5.6, 2.6, 's', 'mural', gold).P(8.6, .5, 4.7, 3.6, 2.3, 'n', 'tapestry', gold).P(17.2, .5, 4.7, 3.6, 2.3, 'n', 'art8', gold).P(6.1, .6, -13.2, 2.4, 2, 'e', 'art4', gold).P(6.1, .6, -4.3, 2.6, 2, 'e', 'art11', gold);
+    ['#e4572e', '#17bebb', '#ffc914', '#3b5ba9', '#f29ca3', '#76b041'].forEach((c, i) => { const x = 8.6 + (i % 3) * 4.3, z = i < 3 ? -11.2 : -1.2; w.C(x, 0, z, .42, 1.2 + (i % 3) * .5, c); w.S(x, 1.55 + (i % 3) * .5, z, .42, ['#ffc914', '#f29ca3', '#e4572e'][i % 3]); });
+    for (const [x, z] of [[8.5, -7.6], [13, -8.2], [17.4, -7.6], [9, 2.4], [17, 2.2]]) w.statue(x, z, .5); w.bench(13, -13, '#e4572e').bench(13, 1.6, '#17bebb').bench(18.4, -5, '#8a5530', true); w.plant(19, -14); w.plant(19, 4); w.plant(7, -14); w.plant(7, 4);
+    // south wing: library, tapestries and the sculpture court
+    w.wallZ(14.9, -20, 20, H, 'navy', 'navy').wallX(-19.9, 5, 15, H, 'navy', 'navy').wallX(19.9, 5, 15, H, 'navy', 'navy').wallX(-5, 5.1, 14.8, H, 'navy', 'navy', 1.6, [[8.4, 11.2]]).wallX(7, 5.1, 14.8, H, 'navy', 'navy', 1.6, [[8.4, 11.2]]);
+    const shelf = (x, z, wd) => { w.B(x, 0, z, wd, 2.7, .7, '#5a3320').P(x, .03, z + .35, wd - .04, 2.64, 's', 'library').P(x, .03, z - .35, wd - .04, 2.64, 'n', 'library'); };
+    shelf(-17.4, 8, 3.6); shelf(-17.4, 11.6, 3.6); shelf(-9, 7.3, 3.6); shelf(-9, 12.4, 3.6); w.P(-16, .02, 14.7, 5.4, 3, 'n', 'library').P(-9, .02, 14.7, 5.4, 3, 'n', 'library').P(-19.7, .02, 10, 5, 3, 'e', 'library').P(-17, .5, 5.1, 3.6, 2.4, 's', 'tapestry', gold).P(-9.4, .5, 5.1, 2.8, 2.4, 's', 'art3', gold);
+    w.B(-12.9, 0, 10, 1.4, .75, 2.4, '#7a4a28').B(-12.9, .75, 9.4, .5, .3, .35, '#a44a3f').B(-12.7, .75, 10.6, .4, .22, .5, '#2f5d62'); for (const [x, z, c] of [[-14.4, 9.4, '#a44a3f'], [-14.4, 10.8, '#c98b2b'], [-11.4, 9.2, '#2f5d62'], [-11.4, 10.8, '#a44a3f']]) w.B(x, 0, z, .6, .5, .6, c).B(x + (x < -13 ? -.26 : .26), .5, z, .1, .6, .6, c);
+    [[-3, 7.2], [1, 7.2], [5, 7.2], [-3, 12.8], [1, 12.8], [5, 12.8]].forEach(([x, z], i) => i % 2 ? w.statue(x, z, .6) : (plinth(x, z, .6), i % 4 ? w.S(x, 1.15, z, .52, '#17bebb') : w.C(x, .6, z, .45, 1.4, { c: '#e4572e', r2: .1 })));
+    w.P(1, .4, 14.7, 5.4, 2.6, 'n', 'tapestry', gold).P(-3.4, .5, 14.7, 1.8, 2.4, 'n', 'stained', gold).P(5.3, .5, 14.7, 1.8, 2.4, 'n', 'stained', gold).P(3, .5, 5.1, 3.4, 2.2, 's', 'art10', gold).P(-4.8, .5, 6.8, 2, 2.4, 'e', 'art9', gold).P(6.8, .5, 13, 2, 2.4, 'w', 'art5', gold);
+    w.C(1, 0, 10, 1.5, .5, '#cfc7ba').C(1, .5, 10, .35, .9, '#cfc7ba').C(1, 1.4, 10, .8, .22, '#e4dccf');
+    w.P(10, .5, 14.7, 3.4, 2.3, 'n', 'art6', gold).P(15, .5, 14.7, 4, 2.3, 'n', 'art3', gold).P(19.7, .5, 10, 4.6, 2.6, 'w', 'rainbow', gold).P(9.2, .5, 5.1, 2.6, 2.2, 's', 'art7', gold).P(17.3, .5, 5.1, 3, 2.2, 's', 'art1', gold);
+    ['#e4572e', '#ffc914', '#3b5ba9', '#17bebb'].forEach((c, i) => { w.B(10 + i * 2.2, 0, 9 + (i % 2) * 2.6, 1.3, 1.5 + (i % 2) * .5, 1.3, c); w.B(10 + i * 2.2, 1.5 + (i % 2) * .5, 9 + (i % 2) * 2.6, .8, .8, .8, ['#17bebb', '#e4572e', '#f29ca3', '#ffc914'][i]); });
+    w.bench(12, 13.6).bench(-1.2, 10, '#8a5530', true).bench(3.6, 10, '#8a5530', true); w.plant(-19, 14); w.plant(-5.8, 14); w.plant(19, 6); w.plant(7.9, 14);
   },
 };
 
 MAPS.downtown = {
-  name: 'Downtown Dusk', blurb: 'Shopfronts, a mural, a bus and a back alley full of crates.', size: [32, 22], start: [0, 2], entry: [-14.5, 0],
-  sky: ['#38246b', '#ff9a6b'], amb: 1.8, hemi: ['#ffd9c2', '#5a4a7a', 1.1], sun: ['#ffc38a', 2, [-9, 13, 7]], cam: [-12.6, 2.1, 2.6, -6.5, 1.4, -8],
+  name: 'Downtown Dusk', blurb: 'A shopping street, back alleys and a market square with a ball court.', size: [32, 40], start: [0, -7], entry: [-14.5, -9],
+  sky: ['#38246b', '#ff9a6b'], amb: 1.8, hemi: ['#ffd9c2', '#5a4a7a', 1.1], sun: ['#ffc38a', 2, [-9, 13, 7]], cam: [-12.6, 2.1, -6.4, -6.5, 1.4, -17],
   build(w) {
-    w.floor(0, 0, 32, 7, 'asphalt', 3).floor(0, -7.2, 32, 7.6, 'paving', 2.4, .001).floor(0, 7.2, 32, 7.6, 'paving', 2.4, .001);
+    w.at0(0, -9); w.floor(0, 0, 32, 7, 'asphalt', 3).floor(0, -7.2, 32, 7.6, 'paving', 2.4, .001).floor(0, 7.2, 32, 7.6, 'paving', 2.4, .001);
     w.B(0, 0, -3.5, 32, .1, .2, { c: '#d9d2c4', solid: false }).B(0, 0, 3.5, 32, .1, .2, { c: '#d9d2c4', solid: false }).floor(-9, 0, 3.4, 6.8, 'zebra', 1, .012).floor(12, 0, 3.4, 6.8, 'zebra', 1, .012);
     for (let i = 0; i < 7; i++) w.floor(-5.6 + i * 2.6, 0, 1.3, .16, 'plaster', 1, .012);
     const Hh = 7;
@@ -247,8 +302,8 @@ MAPS.downtown = {
     w.B(-.5, 0, -10.9, 3, Hh, .2, { m: 'brick', s: 1.6 }); w.P(-.5, .4, -10.8, 2.7, 2.2, 's', 'graffiti');
     w.B(-1.5, 0, -10.3, .8, .8, .8, { m: 'crate', s: .8 }).B(.4, 0, -10.2, .8, .8, .8, { m: 'crate', s: .8 });
     // south side
-    const S = 10.4; row(-11.5, 9, 'bluebrick', 1.6, S); row(-3.5, 7, 'win3', 3, S); row(4.5, 9, 'brick', 1.6, S); row(12.5, 7, 'win1', 3, S);
-    w.P(-11.5, .4, 9.8, 5.4, 2.7, 'n', 'graffiti').P(-3.5, 0, 9.8, 6, 3.4, 'n', 'laundry').P(12.5, 0, 9.8, 6, 3.4, 'n', 'books');
+    const S = 10.4; row(-11.5, 9, 'bluebrick', 1.6, S); row(-4, 6, 'win3', 3, S); row(5, 8, 'brick', 1.6, S); row(13.5, 5, 'win1', 3, S);
+    w.P(-11.5, .4, 9.8, 5.4, 2.7, 'n', 'graffiti').P(-4, 0, 9.8, 5.6, 3.3, 'n', 'laundry').P(13.5, 0, 9.8, 4.8, 3.2, 'n', 'books');
     ['po1', 'po2', 'po3', 'po4'].forEach((p, i) => w.P(1.7 + i * 1.9, .6, 9.8, 1.5, 2.1, 'n', p, '#22223b'));
     // ends of the street
     w.B(-15.9, 0, 0, .2, Hh, 22, { m: 'win2', s: 3 }).B(15.9, 0, 0, .2, Hh, 22, { m: 'win3', s: 3 });
@@ -266,43 +321,69 @@ MAPS.downtown = {
     w.B(-.4, 0, 7, 3, .9, 1.1, '#e2533b').B(-.4, 0, 7.4, 3, 2.1, .2, '#9c5a24').P(-.4, .95, 7.3, 2.9, 1.1, 'n', 'kiosk'); for (let i = 0; i < 6; i++) w.B(-1.65 + i * .5, 2.1, 6.9, .5, .1, 1.4, { c: i % 2 ? '#fff' : '#17bebb', solid: false });
     for (const [x, z] of [[14.3, -5.2], [-14.3, -5.2], [10.7, 7.6], [-7.2, 6.6]]) { w.B(x, 0, z, 1.3, .55, 1.3, '#a8432f'); w.S(x, 1.15, z, .75, { m: 'leaves', solid: false }); w.S(x + .3, 1.6, z, .5, { m: 'leaves', solid: false }); }
     for (const [x, z] of [[.6, .6], [1.5, 1], [2.3, .5]]) { w.B(x, 0, z, .45, .06, .45, { c: '#ff7b1c', solid: false }).C(x, .05, z, .17, .6, { c: '#ff7b1c', r2: .04 }).C(x, .25, z, .125, .13, { c: '#fff', r2: .1, solid: false }); }
+    w.B(-10.4, 0, 5.4, 1.6, .5, .5, '#8a5530').B(6.2, 0, 8.6, .8, .8, .8, { m: 'crate', s: .8 }).B(12.8, 0, 5.6, 1.6, .5, .5, '#8a5530').B(14.6, 0, 3.9, .5, 1.1, .5, '#2b50c8');
+    // market square
+    w.at0(0, 11); w.floor(0, 0, 32, 18, 'cobble', 2.2).B(0, 0, 8.9, 32, Hh, .2, { m: 'win1', s: 3 }).B(-15.9, 0, 0, .2, Hh, 18, { m: 'bluebrick', s: 1.6 }).B(15.9, 0, 0, .2, Hh, 18, { m: 'brick', s: 1.6 });
+    w.P(-11.5, .3, -9, 7.4, 2.9, 's', 'mural', '#22223b').P(-4, .5, -9, 4.6, 2.4, 's', 'market', '#fff').P(5, .3, -9, 6.6, 2.7, 's', 'graffiti').P(13.5, .5, -9, 1.6, 2.2, 's', 'po3', '#22223b');
+    w.P(-12.5, 0, 8.8, 6, 3.4, 'n', 'ramen').P(-5.4, 0, 8.8, 6, 3.4, 'n', 'books').P(2, 0, 8.8, 6, 3.4, 'n', 'coffee').P(8.4, .4, 8.8, 4.4, 2.6, 'n', 'flowers', '#fff').P(13.4, .4, 8.8, 3.6, 2.4, 'n', 'graffiti').P(-15.8, .4, -4.4, 6.4, 2.7, 'e', 'market', '#22223b').P(-15.8, .4, 4, 5, 2.4, 'e', 'rainbow', '#fff').P(15.8, .3, 0, 7, 2.8, 'w', 'mural', '#22223b');
+    awn(-12.5, 6, 8.3, '#fff3da', '#d8323b'); awn(2, 6, 8.3, '#f3dfc1', '#5b3a29');
+    const stall = (x, z, a, b, m) => { w.B(x, 0, z, 2.8, .95, 1.2, { m: 'crate', s: 1 }).P(x, .1, z + .6, 2.76, .84, 's', m).P(x, .1, z - .6, 2.76, .84, 'n', m); for (const [i, k] of [[-1.3, -.8], [1.3, -.8], [-1.3, .8], [1.3, .8]]) w.C(x + i, 0, z + k, .05, 2.3, { c: '#fff', solid: false }); for (let i = 0; i < 6; i++) w.B(x - 1.25 + i * .5, 2.3 + Math.min(i, 5 - i) * .1, z, .5, .1, 1.9, { c: i % 2 ? a : b, solid: false }); for (let i = 0; i < 9; i++) w.S(x - 1.1 + i * .27, 1.03, z + (i % 2 ? .25 : -.2), .13, { c: pickOf(['#e63946', '#ff9f1c', '#8ac926', '#ffca3a', '#9b5de5']), solid: false }); };
+    stall(-11.6, -4.6, '#fff', '#e63946', 'fruit'); stall(-6.8, -4.6, '#fff', '#2a9d8f', 'flowers'); stall(-11.6, -.6, '#ffd84d', '#118ab2', 'market'); stall(-6.8, -.6, '#fff', '#ff9f1c', 'fruit'); stall(-11.6, 3.6, '#fff', '#8338ec', 'flowers');
+    w.C(-1.2, 0, -1.4, 2, .55, '#b9ada0').C(-1.2, .5, -1.4, 1.75, .1, { c: '#5fc4e8', solid: false }).C(-1.2, .5, -1.4, .3, 1.3, '#cfc4b6').C(-1.2, 1.7, -1.4, .85, .2, '#cfc4b6').S(-1.2, 2.1, -1.4, .28, '#ff4b33');
+    { const g = new THREE.PlaneGeometry(9, 6); g.rotateX(-TAU / 4); g.translate(9.6, .012, -3.4); w.add(g, 'court', '#fff', null, true); } for (const x of [5.4, 13.8]) { w.C(x, 0, -3.4, .1, 3, '#22223b'); w.B(x + (x < 9 ? .25 : -.25), 2.3, -3.4, .1, 1.1, 1.7, { c: '#fff', solid: false }); } w.B(9.6, 0, -6.9, 5, .45, .6, '#e8693f').B(9.6, 0, -7.6, 5, .9, .7, '#3a86c8');
+    w.B(9.4, .4, 4.2, 5, 2.4, 2, '#2ec4b6').P(9.4, .4, 3.2, 5, 2.35, 'n', 'truck').P(9.4, .4, 5.2, 5, 2.35, 's', 'truck').B(12.5, .4, 4.2, 1.2, 1.5, 1.9, '#ff9f1c'); for (const x of [7.8, 12.2]) { wheel(x, 3.3); wheel(x, 5.1); }
+    for (const [x, z] of [[-4, 4], [-1, 5.6], [2.4, 4], [14.2, 7.2], [-14.6, 7]]) { w.B(x, 0, z, 1.3, .5, 1.3, '#8c5a3c'); w.C(x, .4, z, .14, 1.6, { c: '#6b4226' }); w.S(x, 2.3, z, .85, { m: 'leaves', solid: false }).S(x + .5, 2.9, z + .2, .6, { m: 'leaves', solid: false }).S(x - .5, 2.8, z - .2, .6, { m: 'leaves', solid: false }); }
+    w.bench(-3.4, -4.6, '#2a9d8f').bench(1.4, -4.6, '#e63946').bench(-5.4, 6.9).bench(5.2, 6.6); for (const [x, z] of [[4, 1.2], [5, 1.9], [4.4, 2.6]]) w.C(x, 0, z, .38, .75, '#fff').C(x, .75, z, .5, .06, '#ff9f1c');
+    w.B(14.8, 0, 1.4, 1, 1, 1, { m: 'crate', s: 1 }).B(14.8, 1, 1.4, .8, .8, .8, { m: 'crate', s: .8 }).B(13.6, 0, 1.2, .9, .9, .9, { m: 'crate', s: .9 }).B(-1, 0, 7.9, .95, 1.95, .75, '#c02b40').P(-1, .02, 7.525, .93, 1.9, 'n', 'vending');
   },
 };
 
 MAPS.station = {
-  name: 'Lantern Square Station', blurb: 'Tiles, mosaics and a waiting train. Straight lines give you away.', size: [30, 18], start: [0, 4], entry: [13, 6],
-  sky: ['#20242e', '#20242e'], amb: 2.1, hemi: ['#f3fbff', '#8d8a80', .9], sun: ['#fff6df', 1.25, [4, 14, 6]], trim: '#173f5f', cam: [-3.6, 1.9, 7.2, -7, 1.2, -2],
+  name: 'Lantern Square Station', blurb: 'A platform with a waiting train, and a busy concourse of shops and lockers.', size: [30, 34], start: [0, -4], entry: [13, 14.5],
+  sky: ['#20242e', '#20242e'], amb: 2.1, hemi: ['#f3fbff', '#8d8a80', .9], sun: ['#fff6df', 1.25, [4, 14, 6]], trim: '#173f5f', cam: [-3.6, 1.9, -.8, -7, 1.2, -10],
   build(w) {
-    const H = 4;
-    w.floor(0, 2.5, 30, 13, 'platform', 2.4).floor(0, -6.5, 30, 5, 'ballast', 2).ceil(0, H, 0, 30, 18, '#c3c9c4').floor(0, -3.6, 30, .7, 'tactile', .7, .01);
-    w.wallZ(8.9, -15, 15, H, 'sub', 'sub', 1.4).wallZ(-8.9, -15, 15, H, 'sub', 'sub', 1.4).wallX(-14.9, -9, 9, H, 'mosaic', 'mosaic', 1.8).wallX(14.9, -9, 9, H, 'mosaic', 'mosaic', 1.8);
-    w.B(0, 1.5, 8.68, 29.6, .5, .05, { m: 'mosaic', s: .5, solid: false }).B(0, 3.2, 8.68, 29.6, .3, .05, { m: 'mosaic', s: .5, solid: false });
+    const H = 4; w.at0(0, -8);
+    w.floor(0, 2.5, 30, 13, 'platform', 2.4).floor(0, -6.5, 30, 5, 'ballast', 2).ceil(0, H, 8, 30, 34, '#c3c9c4').floor(0, -3.6, 30, .7, 'tactile', .7, .01);
+    w.wallZ(8.9, -15, 15, H, 'sub', 'sub', 1.4, [[-3.9, -1.3], [11.9, 14.3]]).wallZ(-8.9, -15, 15, H, 'sub', 'sub', 1.4).wallX(-14.9, -9, 9, H, 'mosaic', 'mosaic', 1.8).wallX(14.9, -9, 9, H, 'mosaic', 'mosaic', 1.8);
+    for (const [a, b] of [[-14.8, -3.9], [-1.3, 11.9]]) w.B((a + b) / 2, 1.5, 8.68, b - a, .5, .05, { m: 'mosaic', s: .5, solid: false }); w.B(0, 3.2, 8.68, 29.6, .3, .05, { m: 'mosaic', s: .5, solid: false });
     // train
     w.B(-2, .35, -5.6, 21, 2.9, 2.4, '#dfe6ec').P(-7.25, .35, -4.4, 10.5, 2.9, 's', 'train').P(3.25, .35, -4.4, 10.5, 2.9, 's', 'train').B(-2, 3.25, -5.6, 21, .2, 2, '#8d98a3').B(-2, 0, -5.6, 20, .35, 1.8, '#23262e');
     w.B(12, 0, -5.6, 4.6, 1.6, 1.2, { m: 'crate', s: 1 }).B(11, 1.6, -5.6, 1, 1, 1, { m: 'crate', s: 1 });
     // columns
     for (let i = 0; i < 6; i++) { const x = -12.5 + i * 5, m = i % 2; w.B(x, 0, -1.6, .9, H, .9, { m: m ? 'mosaic' : 'sub', s: m ? .9 : 1.4 }).B(x, 0, -1.6, 1.02, .2, 1.02, { c: '#173f5f', solid: false }); if (!m) w.P(x, 1.9, -1.15, .9, .5, 's', 'station'); }
     // back wall
-    w.P(-12, .4, 8.7, 1.5, 2.1, 'n', 'po1', '#173f5f').P(-9.9, .4, 8.7, 1.5, 2.1, 'n', 'po3', '#173f5f').P(-6, .7, 8.7, 3.2, 1.9, 'n', 'metro', '#173f5f').P(-.6, 2.2, 8.65, 4.2, .8, 'n', 'station').P(3.6, .4, 8.7, 1.5, 2.1, 'n', 'po4', '#173f5f').P(5.7, .4, 8.7, 1.5, 2.1, 'n', 'po2', '#173f5f').P(12.6, .5, 8.7, 2.6, 2, 'n', 'art11', '#173f5f');
+    w.P(-12, .4, 8.7, 1.5, 2.1, 'n', 'po1', '#173f5f').P(-9.9, .4, 8.7, 1.5, 2.1, 'n', 'po3', '#173f5f').P(-6, .7, 8.7, 3.2, 1.9, 'n', 'metro', '#173f5f').P(-2.6, 2.65, 8.7, 2.8, .5, 'n', 'station').P(3.6, .4, 8.7, 1.5, 2.1, 'n', 'po4', '#173f5f').P(5.7, .4, 8.7, 1.5, 2.1, 'n', 'po2', '#173f5f');
     w.P(-14.7, .5, 1, 4.6, 2.3, 'e', 'rainbow', '#f2b632').P(14.7, .4, 0, 5, 2.4, 'w', 'mural', '#f2b632').P(-14.7, .5, 6, 2.2, 2.2, 'e', 'art7', '#f2b632');
     for (let i = 0; i < 3; i++) { const x = 8 + i * 1.25; w.B(x, 0, 8.3, 1.1, 1.8, .7, '#1f6f8b').P(x, .02, 7.95, 1.08, 1.75, 'n', 'ticket'); }
-    w.B(-2.6, 0, 8.25, .95, 1.95, .75, '#c02b40').P(-2.6, .02, 7.875, .93, 1.9, 'n', 'vending').B(1.6, 0, 8.25, .95, 1.95, .75, '#c02b40').P(1.6, .02, 7.875, .93, 1.9, 'n', 'vending');
+    w.B(1.6, 0, 8.25, .95, 1.95, .75, '#c02b40').P(1.6, .02, 7.875, .93, 1.9, 'n', 'vending');
     // kiosk island
     w.B(1.5, 0, 3.6, 4, 1, 1.6, '#e76f51').B(1.5, 1, 4.2, 4, 1.4, .3, '#f4a261').P(1.5, 1.02, 4.05, 3.9, 1.35, 'n', 'kiosk').P(1.5, .3, 4.4, 3.9, 2, 's', 'kiosk').B(1.5, 2.4, 3.6, 4.4, .14, 2.1, { c: '#2a9d8f', solid: false }); w.P(1.5, .1, 2.8, 3.9, .85, 'n', 'station');
     for (const [x, z] of [[-10, 1.6], [-5, 1.6], [8, 1.6]]) { w.B(x, .4, z, 2.4, .12, .6, '#e2533b').B(x, .52, z + .28, 2.4, .6, .08, '#e2533b').B(x - 1, 0, z, .12, .4, .5, '#22303c').B(x + 1, 0, z, .12, .4, .5, '#22303c'); }
     for (let i = 0; i < 4; i++) { const x = -9 + i * .85; w.B(x, 0, 5, .55, .95, .3 + i % 2 * .2, ['#3b5ba9', '#f2b632', '#2a9d8f', '#e2533b'][i]); w.B(x, .95, 5, .3, .3, .05, { c: '#22303c', solid: false }); }
     for (let i = 0; i < 5; i++) { w.B(8 + i * 1.1, 0, 4.4, .25, 1, 1.4, '#aab6c0').B(8 + i * 1.1, .85, 4.4, .27, .16, 1.42, { c: '#e2334d', solid: false }); }
-    w.plant(-14, 7.9); w.plant(14, 3.2); w.plant(-4.2, 7.9, .9); w.C(-7.6, 0, -2.4, .28, .9, '#2a9d8f'); w.C(4.8, 0, -2.4, .28, .9, '#f2b632');
+    w.plant(-14, 7.9); w.plant(14, 3.2); w.plant(-4.6, 7.9, .7); w.C(-7.6, 0, -2.4, .28, .9, '#2a9d8f'); w.C(4.8, 0, -2.4, .28, .9, '#f2b632');
+    for (const [x, z, c] of [[-12.6, 4.2, '#e2533b'], [-12, 4.6, '#3b5ba9'], [5.6, 6.4, '#2a9d8f'], [6.2, 6.7, '#f2b632'], [-5.4, 3.9, '#8d98a3']]) w.B(x, 0, z, .55, .85, .4, c);
+    // concourse
+    w.at0(0, 9); w.floor(0, 0, 30, 16, 'hexfloor', 2.6).wallZ(7.9, -15, 15, H, 'sub', 'sub', 1.4).wallX(-14.9, -8, 8, H, 'coral', 'coral').wallX(14.9, -8, 8, H, 'mosaic', 'mosaic', 1.8);
+    w.P(-9.6, .1, -7.9, 6, 2.6, 's', 'lockers', '#173f5f').P(4.4, .6, -7.9, 6.4, 2.5, 's', 'depart', '#f2b632').P(.2, .4, -7.9, 1.5, 2.1, 's', 'po2', '#173f5f').P(9.8, .4, -7.9, 1.5, 2.1, 's', 'po1', '#173f5f');
+    w.P(-11, 0, 7.7, 6, 3.4, 'n', 'coffee').P(-4.4, 0, 7.7, 5.6, 3.3, 'n', 'flowers').P(2.6, 0, 7.7, 6, 3.4, 'n', 'books').P(10.4, .4, 7.7, 6.6, 2.6, 'n', 'lockers', '#173f5f').P(-14.7, .3, 0, 7.6, 2.8, 'e', 'mural', '#fff').P(14.7, .4, 1, 5.6, 2.6, 'w', 'metro', '#f2b632').P(14.7, .5, -4.4, 2.2, 2.4, 'w', 'stained', '#f2b632');
+    const col = (x, z, m) => w.B(x, 0, z, 1, H, 1, { m, s: 1 }); col(-8.4, -3.2, 'mosaic'); col(-1, -3.2, 'coral'); col(6.4, -3.2, 'mosaic'); col(-8.4, 3.4, 'coral'); col(-1, 3.4, 'mosaic'); col(6.4, 3.4, 'coral');
+    for (const x of [-12.6, -11.3]) w.B(x, 0, -4.6, 1.2, 2, .9, '#ff5d8f').P(x, .02, -4.15, 1.16, 1.95, 's', 'booth').P(x, .02, -5.05, 1.16, 1.95, 'n', 'booth');
+    const island = (x, z, m, c) => { w.B(x, 0, z, 4.2, 2.3, 1.6, c).P(x, .05, z + .8, 4.1, 2.2, 's', m).P(x, .05, z - .8, 4.1, 2.2, 'n', m).B(x, 2.3, z, 4.6, .16, 2, { c: '#fff', solid: false }); }; island(-4.8, 0, 'kiosk', '#f4a261'); island(2.7, 0, 'flowers', '#3d6b4f'); island(10.4, -.6, 'coffee', '#5b3a29');
+    for (let i = 0; i < 6; i++) w.B(-13.6, 0, 1.6 + i * .5, 1.8, .3 + i * .3, .5, i % 2 ? '#aab6c0' : '#8d98a3'); w.B(-12.6, 0, 3, .14, 2.4, 3.4, '#1f6f8b');
+    for (const [x, z, c] of [[-4.8, 4.6, '#e2533b'], [2.7, 4.6, '#2a9d8f'], [10.4, 3.4, '#f2b632'], [2.7, -5, '#3b5ba9']]) w.B(x, .4, z, 2.6, .12, .6, c).B(x, .52, z + .28, 2.6, .6, .08, c).B(x - 1.1, 0, z, .12, .4, .5, '#22303c').B(x + 1.1, 0, z, .12, .4, .5, '#22303c');
+    for (const [x, z, c, h] of [[-6.9, -5.8, '#e2533b', .9], [-6.3, -5.6, '#f2b632', .7], [8.3, 1.6, '#2a9d8f', .95], [8.9, 1.9, '#8338ec', .7], [-2.6, 5.4, '#3b5ba9', .9], [12.8, 5.2, '#ff924c', .8], [13.3, 4.7, '#e2533b', 1]]) w.B(x, 0, z, .6, h, .4, c).B(x, h, z, .3, .25, .05, { c: '#22303c', solid: false });
+    w.plant(-14, -7); w.plant(14, -7); w.plant(-14, 7); w.plant(14, 7); w.plant(-7.6, 7, .8); w.plant(6.2, 7, .8); w.C(4.9, 0, 2.9, .28, .9, '#e2533b'); w.C(-6.8, 0, 2.9, .28, .9, '#2a9d8f');
   },
 };
 
 MAPS.toys = {
-  name: 'Blockytown Toy Shop', blurb: 'Loud patterns everywhere. Giant blocks, crayons and a ball pit.', size: [26, 20], start: [0, 5], entry: [0, 8.8],
-  sky: ['#8fd3ff', '#e9f8ff'], amb: 2.25, hemi: ['#ffffff', '#e0a36a', .8], sun: ['#fff3d6', 1.35, [5, 14, 7]], trim: '#fff', cam: [9.6, 2.2, .3, 4.5, 1, -9],
+  name: 'Blockytown Toy Shop', blurb: 'Giant blocks, a ball pit, a castle, a plush jungle and an arcade.', size: [40, 30], start: [-7.5, .6], entry: [18.5, 13.4],
+  sky: ['#8fd3ff', '#e9f8ff'], amb: 2.25, hemi: ['#ffffff', '#e0a36a', .8], sun: ['#fff3d6', 1.35, [5, 14, 7]], trim: '#fff', cam: [2.6, 2.2, -4.7, -2.5, 1, -14],
   build(w) {
-    const H = 4.2;
-    w.floor(0, 0, 26, 20, 'planks', 2.4).floor(-6.5, 4.6, 7, 7, 'road', 7, .01).floor(7.2, -4.6, 8, 7, 'foam', 2, .01).ceil(0, H, 0, 26, 20, '#fff4e2');
-    w.wallZ(-9.9, -13, -2, H, 'dots', 'dots', 2).wallZ(-9.9, -2, 13, H, 'stars', 'stars', 2).wallZ(9.9, -13, 13, H, 'candy', 'candy', 1.4).wallX(-12.9, -10, 10, H, 'candy', 'candy', 1.4).wallX(12.9, -10, 10, H, 'dots', 'dots', 2);
+    const H = 4.2; w.at0(-7, -5);
+    w.floor(0, 0, 26, 20, 'planks', 2.4).floor(-6.5, 4.6, 7, 7, 'road', 7, .01).floor(7.2, -4.6, 8, 7, 'foam', 2, .01).ceil(7, H, 5, 40, 30, '#fff4e2');
+    w.wallZ(-9.9, -13, -2, H, 'dots', 'dots', 2).wallZ(-9.9, -2, 13, H, 'stars', 'stars', 2).wallZ(9.9, -13, 13, H, 'candy', 'stars', 1.8, [[-1.2, 1.8]]).wallX(-12.9, -10, 10, H, 'candy', 'candy', 1.4).wallX(12.9, -10, 10, H, 'dots', 'candy', 1.8, [[-1.6, 1.6]]);
     w.P(-7.4, 1.9, -9.7, 9, 1.75, 's', 'abc', '#fff').P(5.4, .5, -9.7, 5, 2.5, 's', 'rainbow', '#fff').P(-12.7, .5, 0, 5, 2.5, 'e', 'rainbow', '#1982c4').P(12.7, .6, 5.5, 3, 2, 'w', 'art1', '#fff').P(12.7, .5, -7, 3, 2.4, 'w', 'art11', '#fff').P(7.5, .4, 9.7, 5, 3.1, 'n', 'toys').P(-9.5, .5, 9.7, 2.5, 2.5, 'n', 'art4', '#ffca3a');
     // shelves
     const shelf = (x, z, wd, d = .9) => { w.B(x, 0, z, wd, 2.5, d, '#b9793c').P(x, .04, z + d / 2, wd - .06, 2.42, 's', 'toys').P(x, .04, z - d / 2, wd - .06, 2.42, 'n', 'toys'); };
@@ -323,5 +404,21 @@ MAPS.toys = {
     w.C(11.3, .5, 4.6, .62, 2, '#f4f6f8').C(11.3, 2.5, 4.6, .62, .9, { c: '#ff4b33', r2: .03, solid: false }).C(11.3, .2, 4.6, .45, .3, { c: '#59606e', solid: false }).S(10.75, 1.8, 4.6, .2, { c: '#4cc9f0', solid: false }).B(11.3, 0, 4.6, .12, 1, 2, '#ff4b33').B(11.3, 0, 4.6, 2, 1, .12, '#ff4b33');
     // till
     w.B(-3, 0, 8.4, 2.6, 1, .9, { m: 'candy', s: .8 }).B(-3, 1, 8.4, 2.7, .08, 1, '#fff').B(-3.6, 1.08, 8.4, .5, .4, .4, '#1982c4');
+    blk(12, 0, 8, 1.1, 2); blk(-12, 0, -8.8, 1.3, 3); blk(-12, 1.3, -8.8, 1, 0); for (const [x, z, c] of [[-1.6, -3, '#ff595e'], [3, -3, '#8ac926'], [-6.5, 8.6, '#1982c4']]) w.S(x, .5, z, .5, c);
+    // castle hall
+    w.at0(0, 0); w.floor(13, -5, 14, 20, 'puzzle', 3).floor(0, 10, 40, 10, 'planks', 2.4);
+    w.wallZ(-14.9, 6, 20, H, 'dots', 'dots', 2).wallX(19.9, -15, 5, H, 'stars', 'stars', 2).wallZ(4.9, 6, 20, H, 'dots', 'candy', 1.8, [[11.4, 14.6]]);
+    w.P(13, .2, -14.7, 8.6, 3.3, 's', 'castle').P(8, .5, 4.7, 3, 2.4, 'n', 'plush', '#fff').P(17.4, .5, 4.7, 3.4, 2.4, 'n', 'toys').P(19.7, .4, -10, 5.6, 2.8, 'w', 'jungle', '#ffca3a').P(19.7, .4, -1, 5.6, 2.8, 'w', 'rainbow', '#fff').P(6.1, .4, -12, 4, 2.6, 'e', 'plush', '#fff');
+    for (const [x, z] of [[10, -10.4], [16, -10.4], [10, -5.6], [16, -5.6]]) { w.C(x, 0, z, .85, 2.9, { c: '#c8b6e8', m: 'castle' }).C(x, 2.9, z, 1, .9, { c: '#ff8fa8', r2: .05, solid: false }); }
+    for (const [x, z, a, b] of [[13, -10.4, 4.3, .5], [10, -8, .5, 3.1], [16, -8, .5, 3.1]]) { w.B(x, 0, z, a, 1.7, b, { m: 'castle', s: 2 }); for (let i = 0; i < 4; i++) w.B(x + (a > b ? (i - 1.5) * 1.1 : 0), 1.7, z + (b > a ? (i - 1.5) * .8 : 0), .5, .35, .5, { c: '#d5c6f0', solid: false }); } w.B(11.3, 0, -5.6, 1, 1.7, .5, { m: 'castle', s: 2 }).B(14.7, 0, -5.6, 1, 1.7, .5, { m: 'castle', s: 2 }).B(13, 0, -8.4, 1, .5, 1, '#ffca3a').B(13, .5, -8.8, 1, 1.2, .2, '#ff595e');
+    ['#ff595e', '#1982c4', '#8ac926', '#ffca3a'].forEach((c, i) => { const x = 8 + i * 2.5; w.B(x, .2, -.6, 2, 1, 1.2, c).B(x, 0, -.6, 1.6, .2, 1, '#22223b'); if (!i) w.B(x - .4, 1.2, -.6, .9, .8, 1.1, c).C(x + .6, 1.2, -.6, .2, .6, '#22223b'); else w.B(x, 1.2, -.6, 1.6, .5, .9, pickOf(['#ff924c', '#b48cff', '#4cc9f0'])); });
+    blk(18.6, 0, -13.4, 1.3, 1); blk(17.2, 0, -13.6, 1.1, 4); blk(18.5, 1.3, -13.4, 1.1, 2); blk(7.2, 0, 3.4, 1.2, 5); blk(18.6, 0, 3.2, 1.2, 3); w.S(8, .7, -13.2, .7, '#ff924c'); w.S(7.6, .45, 1.4, .45, '#8ac926'); w.S(18.8, .55, -5, .55, '#1982c4');
+    // plush jungle and arcade
+    w.wallZ(14.9, -20, 20, H, 'dots', 'dots', 2).wallX(-19.9, 5, 15, H, 'candy', 'candy', 1.8).wallX(19.9, 5, 15, H, 'stars', 'stars', 2).wallX(3.5, 5.1, 14.8, H, 'dots', 'stars', 2, [[8.6, 11.4]]);
+    w.P(-14.5, .3, 14.7, 8, 3.2, 'n', 'jungle').P(-5, .3, 14.7, 7.4, 3.2, 'n', 'plush').P(-19.7, .4, 10, 5.4, 2.8, 'e', 'jungle', '#ffca3a').P(-15, .4, 5.1, 6, 2.7, 's', 'plush', '#fff').P(-1.6, .4, 5.1, 3.4, 2.7, 's', 'toys').P(7.8, .4, 14.7, 5, 2.8, 'n', 'rainbow', '#fff').P(16, .4, 14.7, 5, 2.8, 'n', 'toys').P(19.7, .4, 9.4, 4, 2.6, 'w', 'abc', '#fff').P(8.6, .4, 5.1, 4, 2.6, 's', 'art1', '#fff');
+    for (const [x, z] of [[-17, 7.6], [-12.4, 8.2], [-8, 12.2], [-16.4, 12], [-2, 12.4]]) { w.C(x, 0, z, .3, 2, '#8c5a26'); for (let i = 0; i < 6; i++) w.S(x + Math.cos(i) * .7, 2.1 + (i % 2) * .4, z + Math.sin(i) * .7, .6, { m: 'leaves', solid: false }); }
+    const pet = (x, z, c, l) => { w.S(x, .6, z, .62, c).S(x, 1.45, z, .46, c).S(x - .3, 1.85, z, .17, { c, solid: false }).S(x + .3, 1.85, z, .17, { c, solid: false }).S(x, .6, z + .26, .42, { c: l, solid: false }).S(x, 1.38, z + .3, .2, { c: l, solid: false }).S(x - .16, 1.56, z + .4, .055, { c: '#222', solid: false }).S(x + .16, 1.56, z + .4, .055, { c: '#222', solid: false }); }; pet(-14.4, 9.8, '#ff924c', '#ffe3c2'); pet(-10, 9.6, '#8d99ae', '#edf2f4'); pet(-5, 8.4, '#7ac7a0', '#e4fff1'); pet(1.6, 13.4, '#ff8fa8', '#fff0f4'); pet(-18.6, 9.6, '#ffca3a', '#fff6d6');
+    for (let i = 0; i < 5; i++) for (const z of [8.2, 11.6]) { const x = 6.4 + i * 2.5; w.B(x, 0, z, .95, 1.9, .8, '#5a2ca0').P(x, .02, z + .4, .93, 1.86, 's', 'arcade').P(x, .02, z - .4, .93, 1.86, 'n', 'arcade'); }
+    for (const [x, z, c] of [[5, 13.4, '#ff595e'], [11.5, 13.6, '#8ac926'], [18.8, 7, '#ffca3a'], [-3.6, 10.6, '#b48cff'], [0, 7.4, '#1982c4']]) w.C(x, 0, z, .5, .55, c);
   },
 };
