@@ -19,7 +19,7 @@ You are a Blank, a plain white plaster figure. Copy colours from the room, paint
 
 ## Painting and posing
 
-Copy a colour from the room or mix your own, then set the brush size and flow. Mirror paints both sides at once, and Turn spins your figure so you can reach its back. There are 20 poses, and Tilt leans any of them.
+Paint at any time, even during the hunt. Copy a colour from the room or mix your own with the colour wheel and the HSV or RGB sliders, save the ones you like, then set the brush size and flow. Mirror paints both sides at once, and Turn spins your figure so you can reach its back. There are 20 poses, and Tilt leans any of them.
 
 ## Run it
 
@@ -45,5 +45,6 @@ There is no build step. Serve this folder with any static web server and open it
 
 - `figure.js`: the figures, their poses and the paint brush
 - `maps.js`: the maps and every texture, all drawn in code
+- `thumbs/`: map pictures for the home screen
 - `game.js`: rounds, controls, the computer players and sound
 - `three.min.js`: [three.js](https://threejs.org) r160, MIT licence, see `THREE-LICENSE.txt`

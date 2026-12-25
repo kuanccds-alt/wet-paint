@@ -1,4 +1,4 @@
-// The Blanks: smooth plaster figures with a paint-drop head. The body is a single
+// The Blanks: smooth plaster figures with a round head. The body is a single
 // skin, grown around a few invisible bones as one blended shape, so there are no
 // joints or seams. Each vertex holds its own paint colour.
 const lerp = (a, b, t) => a + (b - a) * t;
@@ -8,7 +8,7 @@ const SIZE = .66;                                     // how tall a Blank stands
 // bone: where it pivots, then a tapered capsule from a to b (heights in its own space)
 const BONES = [
   { n: 'torso', pivot: [0, .24, 0], a: .09, ra: .142, b: .35, rb: .098 },
-  { n: 'head', pivot: [0, .62, 0], a: .145, ra: .15, b: .325, rb: .048 },
+  { n: 'head', pivot: [0, .62, 0], a: .15, ra: .15, b: .205, rb: .15 },
   { n: 'armL', pivot: [.115, .58, 0], a: -.01, ra: .046, b: -.31, rb: .054 },
   { n: 'armR', pivot: [-.115, .58, 0], a: -.01, ra: .046, b: -.31, rb: .054 },
   { n: 'legL', pivot: [.075, .31, 0], a: 0, ra: .076, b: -.235, rb: .073 },
@@ -17,7 +17,7 @@ const BONES = [
 
 // aL/aR/lL/lR are [forward swing, sideways lift]
 const POSES = {
-  Stand: { aL: [0, .18], aR: [0, .18], lL: [0, .03], lR: [0, .03] },
+  Stand: { aL: [0, .5], aR: [0, .5], lL: [0, .03], lR: [0, .03] },
   Soldier: { aL: [0, .02], aR: [0, .02], lL: [0, -.04], lR: [0, -.04] },
   'T-shape': { aL: [0, 1.57], aR: [0, 1.57], lL: [0, 0], lR: [0, 0] },
   Star: { aL: [0, 2.2], aR: [0, 2.2], lL: [0, .6], lR: [0, .6] },
@@ -52,7 +52,7 @@ function capsule(s, i, x, y, z) {
 function skinAt(s, x, y, z) {
   capsule(s, 0, x, y, z); let d = fd, a = fx, b = fy, c = fz;
   for (let i = 1; i < 6; i++) {
-    capsule(s, i, x, y, z); const u = clamp(ft * 1.7), k = i === 1 ? .11 : lerp(.095, .008, u * u * (3 - 2 * u)), h = clamp(.5 + .5 * (d - fd) / k);
+    capsule(s, i, x, y, z); const u = clamp(ft * 1.7), k = i === 1 ? .07 : lerp(.095, .008, u * u * (3 - 2 * u)), h = clamp(.5 + .5 * (d - fd) / k);
     d = lerp(d, fd, h) - k * h * (1 - h); a = lerp(a, fx, h); b = lerp(b, fy, h); c = lerp(c, fz, h);
   }
   fd = d; fx = a; fy = b; fz = c;

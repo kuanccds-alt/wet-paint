@@ -11,10 +11,12 @@
 
 <section id="hud" hidden>
   <div class="bar"><button id="quit" class="sq" aria-label="Leave round">✕</button>
-    <div id="clock"><b id="time">1:30</b><span id="phase"></span></div>
+    <div id="clock"><b id="time">1:30</b><span id="phase"></span><i><u id="tfill"></u></i></div>
     <button id="mute" class="sq" aria-label="Sound">♪</button></div>
-  <div id="meter"><span id="mlabel">Blend</span><i><u id="mfill"></u></i><b id="mval"></b></div>
-  <div id="dots"></div>
+  <div id="stats">
+    <div id="left"><b id="nleft">7</b><span><em id="lname">left to find</em><i id="dots"></i></span></div>
+    <div id="meter"><span><em id="mlabel">Blend</em><i class="track"><u id="mfill"></u></i></span><b id="mval"></b></div>
+  </div>
   <p id="tip" role="status"></p>
   <div id="stick"><i></i></div>
   <div id="acts">
@@ -27,7 +29,11 @@
   </div>
   <div id="paint" class="sheet" hidden>
     <div class="r"><button id="cur" aria-label="Mix a colour" aria-expanded="false"></button><div id="recent"></div><button id="mirror" aria-pressed="false">Mirror</button><button id="undo">Undo</button></div>
-    <div id="picker" hidden><div id="sv"><i id="svDot"></i></div><div id="hue"><i id="hueDot"></i></div></div>
+    <div id="picker" hidden>
+      <div class="mix"><div class="wheel"><canvas id="wheel" width="220" height="220" aria-label="Colour wheel"></canvas><i id="wDot"></i></div>
+        <div class="chan"><div class="r tabs"><button id="mHSV" aria-pressed="true">HSV</button><button id="mRGB" aria-pressed="false">RGB</button><output id="hexv">#ff4b33</output></div><div id="chans"></div></div></div>
+      <div id="saved"></div>
+    </div>
     <div id="sliders"><div class="r"><label class="size">Size<input type="range" id="size" min="0" max="100" value="50"></label><label class="size">Flow<input type="range" id="flow" min="12" max="100" value="100"></label></div>
       <div class="r"><button id="tl" class="sq" aria-label="Turn left">↺</button><label class="size">Turn<input type="range" id="turn" min="-180" max="180" value="0"></label><button id="tr" class="sq" aria-label="Turn right">↻</button><button id="front">Front</button></div></div>
     <div class="r tools"><button id="tBrush" aria-pressed="true">Brush</button><button id="tPick" aria-pressed="false">Copy</button><button id="tErase" aria-pressed="false">Erase</button><button id="fill">Fill</button><button id="done" class="go">Done</button></div>
@@ -35,14 +41,14 @@
 </section>
 
 <section id="menu">
-  <header><h1>Wet Paint</h1><p>Paint yourself. Hold still. Stay dry.</p></header>
-  <div class="card">
-    <div id="modes" role="group" aria-label="Mode"></div>
-    <div id="mapsel"></div>
-    <div class="r opts"><label>Rival<select id="level"><option value="0">Relaxed</option><option value="1" selected>Sharp</option><option value="2">Ruthless</option></select></label>
+  <h1 id="logo" aria-label="Wet Paint"></h1>
+  <div id="home">
+    <div id="modes" role="group" aria-label="How to play"></div>
+    <div id="mapsel" role="group" aria-label="Maps"></div>
+    <div id="opts" class="r" hidden><label>Rival<select id="level"><option value="0">Relaxed</option><option value="1" selected>Sharp</option><option value="2">Ruthless</option></select></label>
       <label>Painting time<select id="prep"><option value="60">1 min</option><option value="120" selected>2 min</option><option value="240">4 min</option><option value="0">No limit</option></select></label></div>
-    <button id="play" class="go">Play</button>
     <p id="best"></p>
+    <div class="r"><button id="how">How to play</button><button id="play" class="go">Play</button><button id="gear" aria-expanded="false">Options</button></div>
   </div>
 </section>
 
