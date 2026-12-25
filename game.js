@@ -173,7 +173,7 @@ const say = (t, s = 5) => { $('tip').textContent = t; G.tipT = s; };
 function clearFigs() { for (const f of everyone()) f.dispose(); G.figs = []; G.cleaner = null; D.length = 0; marks.forEach(m => { m.visible = false; }); }
 function newFig(detail) { const f = new Fig(SIZE, detail); scene.add(f.root); return f; }
 function begin() {
-  audio(); store.set('map', map); store.set('mode', mode); clearFigs(); loadMap(map); $('menu').hidden = $('cover').hidden = true; $('hud').hidden = false; panel(null);
+  audio(); document.activeElement?.blur(); store.set('map', map); store.set('mode', mode); clearFigs(); loadMap(map); $('menu').hidden = $('cover').hidden = true; $('hud').hidden = false; panel(null);
   const L = +$('level').value; shift = 0; G = { mode, L, phase: 'prep', figs: [], jobs: [], t: +$('prep').value || Infinity, tipT: 0, whistles: 0, sus: 0, color: [255, 75, 51], recent: [], camo: 0, next: .6, tool: 'brush' }; view();
   P.yaw = .6; P.pitch = .22; P.dist = far(); nozzle.visible = false; const taken = [];
   if (mode === 'seek') { addBots(7, taken); G.phase = 'wait'; G.t = 5; G.total = 5; say('Eyes shut. Seven Blanks are painting themselves.', 6); G.p = null; seat(); }
@@ -253,12 +253,14 @@ function cleaner(dt) {
 // ---------- your controls
 function axes() { let x = joy.x + (keys.KeyD || keys.ArrowRight ? 1 : 0) - (keys.KeyA || keys.ArrowLeft ? 1 : 0), y = joy.y + (keys.KeyW || keys.ArrowUp ? 1 : 0) - (keys.KeyS || keys.ArrowDown ? 1 : 0); const L = Math.hypot(x, y); return L > 1 ? [x / L, y / L] : [x, y]; }
 function drive(b, dt, sp, r, h) { // walk, slide along walls, fall, land
-  const [ax, ay] = axes(), s = Math.sin(P.yaw), c = Math.cos(P.yaw), dx = (ax * c - ay * s) * sp * dt, dz = (-ax * s - ay * c) * sp * dt, y = b.pos.y;
-  if (!world.blocked(b.pos.x + dx, b.pos.z, y + .1, y + h, r) || world.blocked(b.pos.x, b.pos.z, y + .1, y + h, r)) b.pos.x += dx;
-  if (!world.blocked(b.pos.x, b.pos.z + dz, y + .1, y + h, r) || world.blocked(b.pos.x, b.pos.z, y + .1, y + h, r)) b.pos.z += dz;
+  const [ax, ay] = axes(), s = Math.sin(P.yaw), c = Math.cos(P.yaw), tx = (ax * c - ay * s) * sp, tz = (-ax * s - ay * c) * sp, y = b.pos.y, on = Math.hypot(ax, ay) > .08;
+  if (!b.air) { b.vx = tx; b.vz = tz; } else if (on) { const k = 1 - Math.exp(-dt * 3); b.vx += (tx - b.vx) * k; b.vz += (tz - b.vz) * k; } // in the air you keep your speed and can only steer a little
+  const dx = b.vx * dt, dz = b.vz * dt;
+  if (!world.blocked(b.pos.x + dx, b.pos.z, y + .1, y + h, r) || world.blocked(b.pos.x, b.pos.z, y + .1, y + h, r)) b.pos.x += dx; else b.vx = 0;
+  if (!world.blocked(b.pos.x, b.pos.z + dz, y + .1, y + h, r) || world.blocked(b.pos.x, b.pos.z, y + .1, y + h, r)) b.pos.z += dz; else b.vz = 0;
   const S = world.def.size; b.pos.x = clamp(b.pos.x, -S[0] / 2 + r, S[0] / 2 - r); b.pos.z = clamp(b.pos.z, -S[1] / 2 + r, S[1] / 2 - r);
-  b.vy -= 13 * dt; const g = world.ground(b.pos.x, b.pos.z, Math.max(y, b.pos.y), r * .6); b.pos.y += b.vy * dt; if (b.pos.y <= g) { b.pos.y = g; b.vy = 0; b.air = false; } else b.air = b.pos.y > g + .02;
-  return Math.hypot(ax, ay) > .08 ? [ax, ay, Math.atan2(dx, dz)] : null;
+  b.vy -= 13 * dt; const g = world.ground(b.pos.x, b.pos.z, Math.max(y, b.pos.y), r * .6); b.pos.y += b.vy * dt; if (b.pos.y <= g) { b.pos.y = g; b.vy = 0; b.air = false; if (b.hop > 0) leap(b); } else b.air = b.pos.y > g + .02; b.hop = Math.max(0, (b.hop || 0) - dt);
+  return on || (b.air && Math.hypot(b.vx, b.vz) > .3) ? [ax, ay, Math.atan2(b.vx, b.vz)] : null;
 }
 function moveHider(dt) {
   const f = G.p; if (!f || f.out) return; f.moving = false; f.walk = 0; if (G.phase !== 'prep' && G.phase !== 'hunt') return;
@@ -331,6 +333,7 @@ function stroke(x, y, fresh) { // follow the finger across the skin, a dab every
 }
 function setTurn(v) { const f = G.p; if (!f) return; f.turn = clamp(v, -Math.PI, Math.PI); $('turn').value = f.turn * 57.3; $('front').disabled = !f.turn; }
 function panel(p) {
+  document.activeElement?.blur(); // so the keyboard drives the figure again, not the last slider
   G.panel = p; $('paint').hidden = p !== 'paint'; $('poses').hidden = p !== 'pose'; $('hud').classList.toggle('painting', !!p); shift = p ? 1 : 0; view(); picker(false); showBrush(0, 0, false); if (G.p) setTurn(0);
   if (p) P.dist = Math.min(P.dist, p === 'paint' ? (W < H ? 1.35 : 1.15) : 1.5); else if (G.p) P.dist = far();
   if (p === 'paint') tool(G.recent?.length ? 'brush' : 'pick'); if (p === 'pose') { $('tiltR').value = (G.p?.lean2 || 0) * 57.3; requestAnimationFrame(() => $('strip').querySelector('[aria-pressed=true]')?.scrollIntoView({ inline: 'center', block: 'nearest' })); } ui();
@@ -377,10 +380,14 @@ addEventListener('keydown', e => { if (G.phase === 'menu' || e.target.matches?.(
 for (const t of ['gesturestart', 'dblclick']) document.addEventListener(t, e => e.preventDefault(), { passive: false });
 document.addEventListener('visibilitychange', () => { if (document.hidden) AC?.suspend(); else AC?.resume(); });
 const first = () => !!G.me && (G.phase === 'hunt' || G.phase === 'wait' || G.phase === 'over');
-function jump() { const b = first() ? G.me : G.p; if (!b || G.phase === 'pass' || G.phase === 'over' || G.phase === 'wait') return; if (b.stuck) return cling(); if (!b.air) { b.vy = first() ? 4.6 : 5.6; tone(260, 520, .12, 'sine', .15); } }
+function jump() { const b = first() ? G.me : G.p; if (!b || G.phase === 'pass' || G.phase === 'over' || G.phase === 'wait') return; if (b.stuck) return cling(); if (b.air) b.hop = .15; else leap(b); } // a tap just before landing still counts
+function leap(b) { b.hop = 0; b.air = true; b.vy = b === G.me ? 4.6 : 5.6; tone(260, 520, .12, 'sine', .15); }
+// Browsers only send a click for the first finger down, so play buttons listen for the finger itself.
+// Buttons that open a panel wait for the finger to lift, or it would land on the panel.
+function press(id, fn, lift) { const e = $(id); e.addEventListener(lift ? 'pointerup' : 'pointerdown', ev => { if (ev.button) return; audio(); fn(); }); e.addEventListener('touchend', ev => ev.cancelable && ev.preventDefault(), { passive: false }); e.onclick = ev => { if (!ev.detail) fn(); }; }
 
-$('aJump').onclick = jump; $('aCling').onclick = () => $('aCling').hidden || cling(); $('aWhistle').onclick = () => $('aWhistle').hidden || whistle(); $('aSpray').onclick = sprayNow; $('aGo').onclick = startHunt;
-$('aPaint').onclick = () => { if (G.p && !first() && !G.p.out) panel(G.panel === 'paint' ? null : 'paint'); }; $('aPose').onclick = () => { if (G.p && !first() && !G.p.out) panel(G.panel === 'pose' ? null : 'pose'); }; $('done').onclick = () => panel(null);
+press('aJump', jump); press('aSpray', sprayNow); press('aWhistle', () => $('aWhistle').hidden || whistle()); press('aCling', () => $('aCling').hidden || cling(), true); press('aGo', () => G.phase === 'prep' && startHunt(), true);
+press('aPaint', () => { if (G.p && !first() && !G.p.out) panel(G.panel === 'paint' ? null : 'paint'); }, true); press('aPose', () => { if (G.p && !first() && !G.p.out) panel(G.panel === 'pose' ? null : 'pose'); }, true); $('done').onclick = () => panel(null);
 $('tBrush').onclick = () => tool('brush'); $('tPick').onclick = () => tool('pick'); $('undo').onclick = () => G.p?.back() || say('Nothing to undo.', 2); $('fill').onclick = () => { G.p.snap(); G.p.fill(G.color); remember(); };
 $('cur').onclick = () => picker($('picker').hidden); $('tErase').onclick = () => tool('erase'); $('mirror').onclick = () => { G.mirror = !G.mirror; $('mirror').setAttribute('aria-pressed', G.mirror); };
 $('size').oninput = () => { const v = G.p.center(V()).project(cam); showBrush((v.x + 1) / 2 * W, (1 - v.y) / 2 * H); clearTimeout(showBrush.t); showBrush.t = setTimeout(() => showBrush(0, 0, false), 700); };
@@ -390,7 +397,7 @@ $('quit').onclick = toMenu; $('mute').onclick = () => { soundOn = !soundOn; stor
 
 function ui() {
   if (G.phase === 'menu') return; const f = first(), prep = G.phase === 'prep', alive = G.p && !G.p.out && !f, act = prep || G.phase === 'hunt';
-  $('aGo').hidden = !prep; $('aPaint').hidden = $('aPose').hidden = $('aCling').hidden = !alive || !act; $('aWhistle').hidden = !alive || G.phase !== 'hunt'; $('aSpray').hidden = !f || G.phase !== 'hunt'; $('aJump').hidden = !act; $('aJump').className = f ? 'wide' : ''; $('acts').hidden = $('stick').hidden = !!G.panel || !act; $('cross').hidden = !f || G.phase !== 'hunt';
+  $('aGo').hidden = !prep; $('aPaint').hidden = $('aPose').hidden = $('aCling').hidden = !alive || !act; $('aWhistle').hidden = !alive || G.phase !== 'hunt'; $('aSpray').hidden = !f || G.phase !== 'hunt'; $('aJump').hidden = !act; $('aJump').className = f ? 'wide' : ''; $('acts').hidden = $('stick').hidden = !!G.panel || !act; if ($('stick').hidden) joyEnd(); $('cross').hidden = !f || G.phase !== 'hunt';
   $('aCling').textContent = G.p?.stuck ? 'Let go' : 'Cling'; for (const b of $('strip').children) b.setAttribute('aria-pressed', b.dataset.p === (G.p?.want || G.p?.pose));
   $('meter').hidden = G.phase === 'wait' || G.phase === 'over'; $('left').hidden = G.phase !== 'hunt'; $('hud').classList.toggle('hunter', f); const n = G.figs.filter(x => !x.out).length; $('nleft').textContent = G.mode === 'pass' && f ? '?' : n; $('lname').textContent = f ? (G.mode === 'pass' ? 'find the player' : 'left to find') : 'still hidden'; $('dots').replaceChildren(...G.figs.map(x => { const i = document.createElement('i'); if (x.out) i.className = 'x'; return i; }));
 }
