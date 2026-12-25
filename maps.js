@@ -199,11 +199,11 @@ class World {
   face(p, reach) {
     let best = null, bd = reach;
     for (const b of this.sol) {
-      if (b.y1 - b.y0 < .85 || b.y0 > p.y + .5 || b.y1 < p.y + .8) continue;
+      if (b.y1 - b.y0 < .6 || b.y0 > p.y + .5 || b.y1 < p.y + .55) continue;
       for (const [ax, sg] of [['x', 1], ['x', -1], ['z', 1], ['z', -1]]) {
         const o = ax === 'x' ? 'z' : 'x', pl = b[ax + (sg > 0 ? 1 : 0)], d = (p[ax] - pl) * sg;
         if (d < -.05 || d > bd || p[o] < b[o + 0] + .1 || p[o] > b[o + 1] - .1) continue;
-        bd = d; best = { ax, sg, pl, o, lo: b[o + 0] + .12, hi: b[o + 1] - .12, y0: b.y0, y1: Math.min(b.y1 - .95, 2.3), box: b };
+        bd = d; best = { ax, sg, pl, o, lo: b[o + 0] + .12, hi: b[o + 1] - .12, y0: b.y0, y1: Math.min(b.y1 - .66, 2.4), box: b };
       }
     }
     return best;

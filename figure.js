@@ -1,49 +1,19 @@
-// The Blanks: little plaster figures with a paint-drop head. Every body part is a
-// surface of revolution, so each texel's 3D position is known and the brush can
-// paint in real space with no seams or stretching.
-const TS = 512;
+// The Blanks: smooth plaster figures with a paint-drop head. The body is a single
+// skin, grown around a few invisible bones as one blended shape, so there are no
+// joints or seams. Each vertex holds its own paint colour.
 const lerp = (a, b, t) => a + (b - a) * t;
 const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
+const SIZE = .66;                                     // how tall a Blank stands, in metres
 
-const PARTS = [
-  { n: 'torso', x: 0, y: 0, w: 256, h: 256, pivot: [0, .24, 0],
-    prof: t => [Math.pow(Math.sin(Math.PI * clamp(t, 0, 1)), .5) * lerp(.175, .125, t), t * .43], dz: .82 },
-  { n: 'head', x: 256, y: 0, w: 256, h: 256, pivot: [0, .62, 0],
-    prof: t => { const s = Math.pow(t, .82); return [Math.pow(Math.max(0, Math.sin(Math.PI * s)), .72) * .172 * (1 - .22 * t), t * .4]; }, dz: .95 },
-  { n: 'armL', x: 0, y: 256, w: 128, h: 256, pivot: [.125, .58, 0], limb: [.36, .046, .062] },
-  { n: 'armR', x: 128, y: 256, w: 128, h: 256, pivot: [-.125, .58, 0], limb: [.36, .046, .062] },
-  { n: 'legL', x: 256, y: 256, w: 128, h: 256, pivot: [.08, .31, 0], limb: [.31, .068, .082] },
-  { n: 'legR', x: 384, y: 256, w: 128, h: 256, pivot: [-.08, .31, 0], limb: [.31, .068, .082] },
+// bone: where it pivots, then a tapered capsule from a to b (heights in its own space)
+const BONES = [
+  { n: 'torso', pivot: [0, .24, 0], a: .09, ra: .142, b: .35, rb: .098 },
+  { n: 'head', pivot: [0, .62, 0], a: .145, ra: .15, b: .325, rb: .048 },
+  { n: 'armL', pivot: [.115, .58, 0], a: -.01, ra: .046, b: -.31, rb: .054 },
+  { n: 'armR', pivot: [-.115, .58, 0], a: -.01, ra: .046, b: -.31, rb: .054 },
+  { n: 'legL', pivot: [.075, .31, 0], a: 0, ra: .076, b: -.235, rb: .073 },
+  { n: 'legR', pivot: [-.075, .31, 0], a: 0, ra: .076, b: -.235, rb: .073 },
 ];
-PARTS.forEach((p, i) => p.twin = [0, 1, 3, 2, 5, 4][i]);
-for (const p of PARTS) {
-  if (p.limb) {
-    const [L, r0, r1] = p.limb;                       // t=0 is the hand or foot, t=1 the joint
-    p.prof = t => [Math.pow(Math.max(0, Math.sin(Math.PI * clamp(t))), .38) * lerp(r1, r0, clamp(t * 1.7)), -L + t * L];
-    p.dz = 1;
-  }
-  p.rowR = new Float32Array(p.h); p.rowY = new Float32Array(p.h);
-  for (let j = 0; j < p.h; j++) { const q = p.prof((j + .5) / p.h); p.rowR[j] = q[0]; p.rowY[j] = q[1]; }
-  p.sin = new Float32Array(p.w); p.cos = new Float32Array(p.w);
-  for (let i = 0; i < p.w; i++) { const a = (i + .5) / p.w * Math.PI * 2; p.sin[i] = Math.sin(a); p.cos[i] = Math.cos(a) * p.dz; }
-  const NU = 28, NV = 18, pos = [], uv = [], idx = [];
-  for (let j = 0; j <= NV; j++) for (let i = 0; i <= NU; i++) {
-    const [r, y] = p.prof(j / NV), a = i / NU * Math.PI * 2;
-    pos.push(r * Math.sin(a), y, r * Math.cos(a) * p.dz);
-    uv.push((p.x + .5 + i / NU * (p.w - 1)) / TS, (p.y + .5 + j / NV * (p.h - 1)) / TS);
-    if (i < NU && j < NV) { const k = j * (NU + 1) + i; idx.push(k, k + 1, k + NU + 2, k, k + NU + 2, k + NU + 1); }
-  }
-  const g = new THREE.BufferGeometry();
-  g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
-  g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
-  g.setIndex(idx); g.computeVertexNormals();
-  const n = g.attributes.normal;                      // weld the normals where the surface closes
-  for (let j = 0; j <= NV; j++) {
-    const a = j * (NU + 1), b = a + NU, v = new THREE.Vector3(n.getX(a) + n.getX(b), n.getY(a) + n.getY(b), n.getZ(a) + n.getZ(b)).normalize();
-    n.setXYZ(a, v.x, v.y, v.z); n.setXYZ(b, v.x, v.y, v.z);
-  }
-  p.geo = g;
-}
 
 // aL/aR/lL/lR are [forward swing, sideways lift]
 const POSES = {
@@ -69,36 +39,84 @@ const POSES = {
   Headstand: { aL: [0, 2.3], aR: [0, 2.3], lL: [0, .3], lR: [0, .3], rz: Math.PI, y: 1.02 },
 };
 
-const shared = { white: new THREE.MeshBasicMaterial({ color: 0xffffff }), eye: new THREE.MeshBasicMaterial({ color: 0x17152b }) };
-const eyeGeo = new THREE.SphereGeometry(.019, 10, 8);
+const shared = { white: new THREE.MeshBasicMaterial({ color: 0xffffff }), ghost: new THREE.MeshBasicMaterial({ colorWrite: false, depthWrite: false }) };
 const _v = new THREE.Vector3(), _m = new THREE.Matrix4();
 
+// ---------- the blended shape. seg holds each bone's capsule: a, b-a, 1/|b-a|^2, ra, rb-ra
+let fd = 0, fx = 0, fy = 0, fz = 0, ft = 0;
+function capsule(s, i, x, y, z) {
+  const o = i * 9, px = x - s[o], py = y - s[o + 1], pz = z - s[o + 2], u = (px * s[o + 3] + py * s[o + 4] + pz * s[o + 5]) * s[o + 6], q = px * px + py * py + pz * pz - u * u / s[o + 6], sl = s[o + 8] * Math.sqrt(s[o + 6]), t = clamp(u + Math.sqrt(q > 0 ? q : 0) * sl / Math.sqrt(1 - sl * sl) * Math.sqrt(s[o + 6]));
+  fx = px - s[o + 3] * t; fy = py - s[o + 4] * t; fz = pz - s[o + 5] * t; const L = Math.sqrt(fx * fx + fy * fy + fz * fz) || 1e-6; fd = L - s[o + 7] - s[o + 8] * t; fx /= L; fy /= L; fz /= L; ft = t;
+}
+// distance and direction to the skin; limbs melt into the body at the joint but not at the hand or foot
+function skinAt(s, x, y, z) {
+  capsule(s, 0, x, y, z); let d = fd, a = fx, b = fy, c = fz;
+  for (let i = 1; i < 6; i++) {
+    capsule(s, i, x, y, z); const u = clamp(ft * 1.7), k = i === 1 ? .11 : lerp(.095, .008, u * u * (3 - 2 * u)), h = clamp(.5 + .5 * (d - fd) / k);
+    d = lerp(d, fd, h) - k * h * (1 - h); a = lerp(a, fx, h); b = lerp(b, fy, h); c = lerp(c, fz, h);
+  }
+  fd = d; fx = a; fy = b; fz = c;
+}
+function segments(mats, out = new Float32Array(54)) {
+  BONES.forEach((q, i) => { const e = mats[i].elements, o = i * 9, d = q.b - q.a; for (let k = 0; k < 3; k++) { out[o + k] = e[4 + k] * q.a + e[12 + k]; out[o + 3 + k] = e[4 + k] * d; } out[o + 6] = 1 / (d * d); out[o + 7] = q.ra; out[o + 8] = q.rb - q.ra; }); return out;
+}
+const boneRig = () => { const body = new THREE.Group(), part = {}; for (const q of BONES) { const g = new THREE.Group(); g.position.set(...q.pivot); body.add(g); part[q.n] = g; } return { body, part }; };
+const REST = (() => { const { body, part } = boneRig(); part.armL.rotation.z = 1.05; part.armR.rotation.z = -1.05; part.legL.rotation.z = .3; part.legR.rotation.z = -.3; body.updateMatrixWorld(true); const m = BONES.map(q => part[q.n].matrixWorld.clone()); return { seg: segments(m), inv: m.map(q => q.clone().invert()) }; })();
+
+// Wrap the resting shape in an even mesh (surface nets) at a chosen spacing.
+const SKINS = {};
+function skinMesh(h) {
+  if (SKINS[h]) return SKINS[h];
+  const s = REST.seg, x0 = -.55, y0 = -.06, z0 = -.24, nx = Math.ceil(1.1 / h), ny = Math.ceil(1.16 / h), nz = Math.ceil(.48 / h), F = new Float32Array(nx * ny * nz), at = (i, j, k) => i + nx * (j + ny * k);
+  for (let k = 0; k < nz; k++) for (let j = 0; j < ny; j++) for (let i = 0; i < nx;) { skinAt(s, x0 + i * h, y0 + j * h, z0 + k * h); let n = Math.max(1, Math.floor(Math.abs(fd) / h * .8) - 1); const v = fd; for (; n-- && i < nx; i++) F[at(i, j, k)] = v; }
+  const id = new Int32Array(F.length).fill(-1), P = [], I = [], C = [0, 1, 2, 3, 4, 5, 6, 7].map(q => [q & 1, q >> 1 & 1, q >> 2]), E = []; for (let a = 0; a < 8; a++) for (const b of [1, 2, 4]) if (!(a & b)) E.push([a, a | b]);
+  for (let k = 0; k < nz - 1; k++) for (let j = 0; j < ny - 1; j++) for (let i = 0; i < nx - 1; i++) {
+    const f0 = F[at(i, j, k)]; if (Math.abs(f0) > h * 3) continue; const f = C.map(c => F[at(i + c[0], j + c[1], k + c[2])]); let n = 0, x = 0, y = 0, z = 0;
+    for (const [a, b] of E) if (f[a] < 0 !== f[b] < 0) { const t = f[a] / (f[a] - f[b]); x += lerp(C[a][0], C[b][0], t); y += lerp(C[a][1], C[b][1], t); z += lerp(C[a][2], C[b][2], t); n++; }
+    if (n) { id[at(i, j, k)] = P.length / 3; P.push(x0 + (i + x / n) * h, y0 + (j + y / n) * h, z0 + (k + z / n) * h); }
+  }
+  const quad = (a, b, c, d, flip) => { if (a < 0 || b < 0 || c < 0 || d < 0) return; flip ? I.push(a, c, b, a, d, c) : I.push(a, b, c, a, c, d); };
+  for (let k = 1; k < nz - 1; k++) for (let j = 1; j < ny - 1; j++) for (let i = 1; i < nx - 1; i++) {
+    const a = F[at(i, j, k)] < 0, g = (p, q, r) => id[at(i - p, j - q, k - r)]; if (Math.abs(F[at(i, j, k)]) > h * 3) continue;
+    if (a !== F[at(i + 1, j, k)] < 0) quad(g(0, 1, 1), g(0, 0, 1), g(0, 0, 0), g(0, 1, 0), !a); if (a !== F[at(i, j + 1, k)] < 0) quad(g(1, 0, 1), g(1, 0, 0), g(0, 0, 0), g(0, 0, 1), !a); if (a !== F[at(i, j, k + 1)] < 0) quad(g(1, 1, 0), g(0, 1, 0), g(0, 0, 0), g(1, 0, 0), !a);
+  }
+  const n = P.length / 3, w = new Float32Array(n * 6), main = new Uint8Array(n), along = new Float32Array(n);
+  for (let v = 0; v < n; v++) { const d = []; let lo = 1e9; for (let i = 0; i < 6; i++) { capsule(s, i, P[v * 3], P[v * 3 + 1], P[v * 3 + 2]); d.push(fd); if (fd < lo) { lo = fd; main[v] = i; along[v] = ft; } } let sum = 0; for (let i = 0; i < 6; i++) sum += w[v * 6 + i] = Math.max(0, 1 - (d[i] - lo) / .055) ** 2; for (let i = 0; i < 6; i++) w[v * 6 + i] /= sum; }
+  return SKINS[h] = { n, rest: new Float32Array(P), index: new THREE.BufferAttribute(new Uint32Array(I), 1), w, main, along };
+}
+const FINE = .0085, MEDIUM = .0085, COARSE = .024;
+
+class Shell { // one posed copy of the skin
+  constructor(h) { const k = this.k = skinMesh(h), g = this.geo = new THREE.BufferGeometry(); this.pos = new Float32Array(k.n * 3); this.nor = new Float32Array(k.n * 3); for (const [n, a] of [['position', this.pos], ['normal', this.nor]]) g.setAttribute(n, new THREE.BufferAttribute(a, 3).setUsage(THREE.DynamicDrawUsage)); g.setIndex(k.index); g.boundingSphere = new THREE.Sphere(new THREE.Vector3(0, .5, 0), 1.4); }
+  // bend with the bones, then settle every vertex back onto the blended shape so joints stay round
+  bend(mats, seg, steps) {
+    const { n, rest, w } = this.k, M = mats.map((m, i) => _m.multiplyMatrices(m, REST.inv[i]).elements.slice()), P = this.pos, N = this.nor;
+    for (let v = 0; v < n; v++) {
+      const a = rest[v * 3], b = rest[v * 3 + 1], c = rest[v * 3 + 2]; let x = 0, y = 0, z = 0;
+      for (let i = 0; i < 6; i++) { const q = w[v * 6 + i]; if (!q) continue; const e = M[i]; x += q * (e[0] * a + e[4] * b + e[8] * c + e[12]); y += q * (e[1] * a + e[5] * b + e[9] * c + e[13]); z += q * (e[2] * a + e[6] * b + e[10] * c + e[14]); }
+      for (let s = 0; s < steps; s++) { skinAt(seg, x, y, z); const d = clamp(fd, -.05, .05); x -= fx * d; y -= fy * d; z -= fz * d; }
+      P[v * 3] = x; P[v * 3 + 1] = y; P[v * 3 + 2] = z; const L = Math.sqrt(fx * fx + fy * fy + fz * fz) || 1; N[v * 3] = fx / L; N[v * 3 + 1] = fy / L; N[v * 3 + 2] = fz / L;
+    }
+    this.geo.attributes.position.needsUpdate = this.geo.attributes.normal.needsUpdate = true;
+  }
+}
+// paint is stored as ordinary sRGB bytes and decoded in the shader
+const DECODE = 'diffuseColor.rgb *= mix(pow((vColor.rgb + .055) / 1.055, vec3(2.4)), vColor.rgb / 12.92, vec3(lessThanEqual(vColor.rgb, vec3(.04045))));';
+
 class Fig {
-  constructor(scale = 1) {
-    this.data = new Uint8Array(TS * TS * 4).fill(255);
-    this.tex = new THREE.DataTexture(this.data, TS, TS, THREE.RGBAFormat);
-    this.tex.colorSpace = THREE.SRGBColorSpace;
-    this.tex.minFilter = this.tex.magFilter = THREE.LinearFilter;
-    this.lit = new THREE.MeshLambertMaterial({ map: this.tex });
-    this.flat = new THREE.MeshBasicMaterial({ map: this.tex });
+  constructor(scale = SIZE, detail = MEDIUM) {
+    this.shell = new Shell(detail); this.low = new Shell(COARSE); this.n = this.shell.k.n; this.data = new Uint8Array(this.n * 4).fill(255);
+    this.col = new THREE.BufferAttribute(this.data, 4, true).setUsage(THREE.DynamicDrawUsage); this.shell.geo.setAttribute('color', this.col);
+    this.lit = new THREE.MeshLambertMaterial({ vertexColors: true }); this.flat = new THREE.MeshBasicMaterial({ vertexColors: true });
     // pressed against a surface, the skin takes that surface's light, so a good colour match really matches
     this.lean = { value: new THREE.Vector4(0, 1, 0, 0) };
-    this.lit.onBeforeCompile = sh => { sh.uniforms.lean = this.lean; sh.fragmentShader = 'uniform vec4 lean;\n' + sh.fragmentShader.replace('#include <normal_fragment_maps>', '#include <normal_fragment_maps>\nnormal = normalize(mix(normal, (viewMatrix * vec4(lean.xyz, 0.)).xyz, lean.w));'); };
-    this.root = new THREE.Group(); this.squash = new THREE.Group(); this.body = new THREE.Group();
-    this.tilt = new THREE.Group(); this.tilt.position.y = .5; this.body.position.y = -.5; this.lean2 = 0; this.turn = 0; this.turned = 0;
-    this.root.add(this.squash); this.squash.add(this.tilt); this.tilt.add(this.body); this.root.scale.setScalar(scale);
-    this.scale = scale; this.part = {}; this.meshes = [];
-    for (const p of PARTS) {
-      const g = new THREE.Group(); g.position.set(...p.pivot);
-      const m = new THREE.Mesh(p.geo, this.lit); m.castShadow = m.receiveShadow = true; m.userData.p = p;
-      g.add(m); this.body.add(g); this.part[p.n] = g; this.meshes.push(m);
-    }
-    this.eyes = [-1, 1].map(s => {
-      const e = new THREE.Mesh(eyeGeo, shared.eye); e.scale.set(1, 1.5, .5); e.position.set(s * .058, .155, .148);
-      this.part.head.add(e); return e;
-    });
-    this.cur = {}; this.walk = 0; this.phase = 0; this.sq = 1; this.stuck = null; this.yaw = 0; this.setPose('Stand', true);
-    this.pos = this.root.position; this.yaw = 0; this.vy = 0; this.stuck = null; this.undo = []; this.dirty();
+    this.lit.onBeforeCompile = sh => { sh.uniforms.lean = this.lean; sh.fragmentShader = 'uniform vec4 lean;\n' + sh.fragmentShader.replace('#include <color_fragment>', DECODE).replace('#include <normal_fragment_maps>', '#include <normal_fragment_maps>\nnormal = normalize(mix(normal, (viewMatrix * vec4(lean.xyz, 0.)).xyz, lean.w));'); };
+    this.flat.onBeforeCompile = sh => { sh.fragmentShader = sh.fragmentShader.replace('#include <color_fragment>', DECODE); };
+    this.root = new THREE.Group(); this.squash = new THREE.Group(); this.tilt = new THREE.Group(); this.tilt.position.y = .5;
+    const rig = boneRig(); this.body = rig.body; this.part = rig.part; this.body.position.y = -.5; this.lean2 = this.turn = this.turned = 0;
+    this.root.add(this.squash); this.squash.add(this.tilt); this.tilt.add(this.body); this.root.scale.setScalar(scale); this.scale = scale;
+    const m = new THREE.Mesh(this.shell.geo, this.lit), lo = new THREE.Mesh(this.low.geo, shared.ghost); m.receiveShadow = true; lo.castShadow = true; this.tilt.add(m, lo); this.meshes = [m]; this.touch = [lo]; // the coarse copy casts the shadow and feels for fingers
+    this.cur = {}; this.walk = 0; this.phase = 0; this.sq = 1; this.stuck = null; this.pos = this.root.position; this.yaw = 0; this.vy = 0; this.undo = []; this.key = ''; this.setPose('Stand', true);
   }
   setPose(name, now) { this.pose = name; this.goal = POSES[name]; if (now) this.animate(1, true); }
   animate(dt, now) {
@@ -122,63 +140,52 @@ class Fig {
     this.root.rotation.y = this.yaw + this.turned;
     const lie = !this.stuck && Math.abs(g.rx || 0) > 1.2, L = this.lean.value;
     if (lie) L.set(0, 1, 0, .6); else if (this.stuck) L.set(Math.sin(this.yaw), 0, Math.cos(this.yaw), .72); else L.w = 0;
+    this.settle(now);
+  }
+  settle(now) { // rebuild the skin only when a bone has moved
+    let key = ''; const rough = a => Math.round(a * 400); for (const q of BONES) { const r = this.part[q.n].rotation; key += rough(r.x) + ',' + rough(r.z) + ','; } const b = this.body; key += [b.rotation.x, b.rotation.z, b.position.x, b.position.y, b.position.z, this.part.head.position.y].map(rough);
+    const moved = key !== this.key; if (!moved && this.fine) return; this.key = key; this.fine = now || !moved;
+    b.updateMatrix(); const mats = BONES.map(q => { const g = this.part[q.n]; g.updateMatrix(); return new THREE.Matrix4().multiplyMatrices(b.matrix, g.matrix); }), seg = segments(mats); this.shell.bend(mats, seg, this.fine ? 5 : 1); this.low.bend(mats, seg, 3);
   }
   center(out = new THREE.Vector3()) { this.root.updateMatrixWorld(true); return this.part.torso.localToWorld(out.set(0, .24, 0)); }
-  eyesOpen(b) { this.eyes[0].visible = this.eyes[1].visible = b; }
-  dirty() { this.tex.needsUpdate = true; }
+  dirty() { this.col.needsUpdate = true; }
   fill(c) { const d = this.data; for (let i = 0; i < d.length; i += 4) { d[i] = c[0]; d[i + 1] = c[1]; d[i + 2] = c[2]; } this.dirty(); }
-  fillPart(n, c) {
-    const p = PARTS.find(q => q.n === n);
-    for (let j = 0; j < p.h; j++) for (let i = 0; i < p.w; i++) { const o = ((p.y + j) * TS + p.x + i) * 4; this.data[o] = c[0]; this.data[o + 1] = c[1]; this.data[o + 2] = c[2]; }
-    this.dirty();
-  }
-  snap() { this.undo.push(this.data.slice()); if (this.undo.length > 10) this.undo.shift(); }
+  fillPart(n, c, from = 0) { const k = this.shell.k, b = BONES.findIndex(q => q.n === n), d = this.data; for (let v = 0; v < this.n; v++) if (k.main[v] === b && k.along[v] >= from) { d[v * 4] = c[0]; d[v * 4 + 1] = c[1]; d[v * 4 + 2] = c[2]; } this.dirty(); }
+  snap() { this.undo.push(this.data.slice()); if (this.undo.length > 20) this.undo.shift(); }
   back() { const s = this.undo.pop(); if (s) { this.data.set(s); this.dirty(); } return !!s; }
-  // Paint every texel within r metres of a world point.
-  // soft 0..1 feathers the edge; mirror paints the matching spot on the other side.
+  // Paint every vertex within r metres of a world point. soft 0..1 feathers the edge;
+  // mirror also paints the matching spot on the other side of the body.
   dab(w, r, c, alpha = 1, soft = .25, mirror = false) {
-    const R = r / this.scale;
-    for (const m of this.meshes) {
-      const p = m.userData.p, l = _v.copy(w).applyMatrix4(_m.copy(m.matrixWorld).invert());
-      this.stamp(p, l, R, c, alpha, soft); if (mirror) { l.x = -l.x; this.stamp(PARTS[p.twin], l, R, c, alpha, soft); }
-    }
-    this.dirty();
+    const l = _v.copy(w).applyMatrix4(_m.copy(this.meshes[0].matrixWorld).invert()), R = r / this.scale, k = this.shell.k, i = this.stamp(this.shell.pos, l.x, l.y, l.z, R, c, alpha, soft);
+    if (mirror && i >= 0) this.stamp(k.rest, -k.rest[i * 3], k.rest[i * 3 + 1], k.rest[i * 3 + 2], R, c, alpha, soft); this.dirty();
   }
-  stamp(p, l, R, c, alpha, soft) {
-    const d = this.data, R2 = R * R, core = R2 * (1 - soft); if (Math.abs(l.x) > R + .2 || Math.abs(l.z) > R + .2) return;
-    for (let j = 0; j < p.h; j++) {
-      const dy = p.rowY[j] - l.y, dy2 = dy * dy; if (dy2 > R2) continue;
-      const rr = p.rowR[j]; let o = ((p.y + j) * TS + p.x) * 4;
-      for (let i = 0; i < p.w; i++, o += 4) {
-        const dx = rr * p.sin[i] - l.x, dz = rr * p.cos[i] - l.z, q = dx * dx + dy2 + dz * dz; if (q > R2) continue;
-        const a = (q < core ? 1 : (R2 - q) / (R2 - core)) * alpha;
-        for (let k = 0; k < 3; k++) d[o + k] = Math.round(d[o + k] + (c[k] - d[o + k]) * a);
-      }
+  stamp(P, x, y, z, R, c, alpha, soft) {
+    const d = this.data, R2 = R * R, core = R2 * (1 - soft); let best = 1e9, near = -1;
+    for (let v = 0, o = 0; v < this.n; v++, o += 3) {
+      const dx = P[o] - x, dy = P[o + 1] - y, dz = P[o + 2] - z, q = dx * dx + dy * dy + dz * dz; if (q < best) { best = q; near = v; } if (q > R2) continue;
+      const a = (q < core ? 1 : (R2 - q) / (R2 - core)) * alpha, j = v * 4; for (let k = 0; k < 3; k++) d[j + k] = Math.round(d[j + k] + (c[k] - d[j + k]) * a);
     }
+    return near;
   }
   // the paint colours on show, for coloured splashes
-  sample(n) { const o = []; for (let i = 0; i < n; i++) { const k = (Math.random() * TS * TS | 0) * 4; o.push([this.data[k], this.data[k + 1], this.data[k + 2]]); } return o; }
+  sample(n) { const o = []; for (let i = 0; i < n; i++) { const k = (Math.random() * this.n | 0) * 4; o.push([this.data[k], this.data[k + 1], this.data[k + 2]]); } return o; }
   // A random spot on the skin, in world space.
-  skin(out) {
-    const m = this.meshes[[0, 0, 0, 1, 1, 1, 2, 3, 4, 5][Math.random() * 10 | 0]], p = m.userData.p;
-    const j = Math.random() * p.h | 0, i = Math.random() * p.w | 0;
-    return m.localToWorld(out.set(p.rowR[j] * p.sin[i], p.rowY[j], p.rowR[j] * p.cos[i]));
-  }
-  dispose() { this.root.removeFromParent(); this.tex.dispose(); this.lit.dispose(); this.flat.dispose(); }
+  skin(out) { const v = (Math.random() * this.n | 0) * 3, P = this.shell.pos; return this.meshes[0].localToWorld(out.set(P[v], P[v + 1], P[v + 2])); }
+  dispose() { this.root.removeFromParent(); this.shell.geo.dispose(); this.low.geo.dispose(); this.lit.dispose(); this.flat.dispose(); }
 }
 
 function makeCleaner() {
-  const f = new Fig(1.6), teal = [20, 124, 128], skin = [246, 196, 92], glove = [255, 92, 60];
+  const f = new Fig(1.6, .013), teal = [20, 124, 128], skin = [246, 196, 92], glove = [255, 92, 60];
   f.fillPart('torso', teal); f.fillPart('head', skin);
   for (const n of ['armL', 'armR']) f.fillPart(n, teal);
   for (const n of ['legL', 'legR']) f.fillPart(n, [15, 88, 96]);
-  f.root.updateMatrixWorld(true);
-  for (const n of ['armL', 'armR', 'legL', 'legR']) f.dab(f.part[n].localToWorld(new THREE.Vector3(0, n[0] === 'a' ? -.34 : -.3, 0)), .17, glove);
+  for (const n of ['armL', 'armR', 'legL', 'legR']) f.fillPart(n, glove, .72);
   const add = (g, c, x, y, z, to) => { const m = new THREE.Mesh(g, new THREE.MeshLambertMaterial({ color: c })); m.position.set(x, y, z); m.castShadow = true; to.add(m); return m; };
   add(new THREE.CylinderGeometry(.13, .2, .17, 20), 0xff5c3c, 0, .33, 0, f.part.head);
   add(new THREE.CylinderGeometry(.27, .28, .025, 24), 0xff5c3c, 0, .25, 0, f.part.head);
   add(new THREE.CylinderGeometry(.095, .095, .32, 16), 0xf4f6f8, 0, .25, -.2, f.part.torso);
   add(new THREE.CylinderGeometry(.097, .097, .09, 16), 0x3aa8ff, 0, .22, -.2, f.part.torso);
   const gun = add(new THREE.CylinderGeometry(.018, .03, .34, 10), 0x22303c, 0, -.38, .12, f.part.armR); gun.rotation.x = Math.PI / 2;
+  for (const k of [-1, 1]) { const g = add(new THREE.CylinderGeometry(.045, .045, .03, 16), 0x22303c, k * .056, .16, .145, f.part.head); g.rotation.x = Math.PI / 2; const l = add(new THREE.CylinderGeometry(.033, .033, .036, 16), 0x9fe3ff, k * .056, .16, .147, f.part.head); l.rotation.x = Math.PI / 2; }
   f.goal = POSES.Stand; f.setPose('Stand', true); return f;
 }

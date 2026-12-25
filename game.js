@@ -63,14 +63,14 @@ function lab(b, o) {
 // without the figure and compares the two, so real paint, light and shadow count.
 const eyeCam = new THREE.PerspectiveCamera(20, 1, .05, 60), black = new THREE.Color(0);
 function blend(f, from) {
-  const c = f.center(V()); eyeCam.position.copy(from); eyeCam.fov = clamp(2 * Math.atan(.62 / Math.max(.6, from.distanceTo(c))) * 57.3, 3, 75); eyeCam.lookAt(c); eyeCam.updateProjectionMatrix(); decals.visible = ring.visible = false;
-  const hid = everyone().filter(o => o !== f && o.root.visible), eo = f.eyes[0].visible; hid.forEach(o => o.root.visible = false); f.eyesOpen(false);
+  const c = f.center(V()); eyeCam.position.copy(from); eyeCam.fov = clamp(2 * Math.atan(.62 * f.scale / Math.max(.4, from.distanceTo(c))) * 57.3, 3, 75); eyeCam.lookAt(c); eyeCam.updateProjectionMatrix(); decals.visible = ring.visible = false;
+  const hid = everyone().filter(o => o !== f && o.root.visible); hid.forEach(o => o.root.visible = false); 
   const gun = nozzle.visible; nozzle.visible = false; drops.visible = false; const auto = R3.shadowMap.autoUpdate; R3.shadowMap.autoUpdate = false;
   const shot = rt => { R3.setRenderTarget(rt); R3.render(scene, eyeCam); R3.readRenderTargetPixels(rt, 0, 0, 48, 48, rt.buf); return rt.buf; };
   const A = shot(rtA); f.root.visible = false; const B = shot(rtB); f.root.visible = true;
   const bg = scene.background; scene.background = black; world.group.visible = false; for (const m of f.meshes) m.material = shared.white; const M = shot(rtM);
   for (const m of f.meshes) m.material = f.lit; world.group.visible = true; scene.background = bg; R3.setRenderTarget(null); R3.shadowMap.autoUpdate = auto;
-  hid.forEach(o => o.root.visible = true); f.eyesOpen(eo); nozzle.visible = gun; drops.visible = decals.visible = true;
+  hid.forEach(o => o.root.visible = true); nozzle.visible = gun; drops.visible = decals.visible = true;
   const ds = [];
   for (let i = 0; i < M.length; i += 4) if (M[i] > 128) { const a = lab(A, i), b = lab(B, i); ds.push(Math.hypot(a[0] - b[0], (a[1] - b[1]) * 1.4, (a[2] - b[2]) * 1.4)); }
   if (!ds.length) return 1; ds.sort((a, b) => a - b); const mean = ds.reduce((a, b) => a + b, 0) / ds.length, hi = ds[ds.length * .85 | 0];
@@ -80,8 +80,8 @@ function blend(f, from) {
 // ---------- computer painters
 function capture(f) {
   const lie = Math.abs((f.goal.rx || 0)) > 1.2 && !f.stuck, c = f.center(V()), n = lie ? V(0, 1, 0) : V(Math.sin(f.yaw), 0, Math.cos(f.yaw));
-  const o = new THREE.OrthographicCamera(-.95, .95, .95, -.95, .01, 4); if (lie) o.up.set(0, 0, -1);
-  o.position.copy(c).addScaledVector(n, .5); o.lookAt(c); o.updateMatrixWorld(true); return { o, px: flatRender(o, rtWall, true).slice() };
+  const o = new THREE.OrthographicCamera(-.95 * SIZE, .95 * SIZE, .95 * SIZE, -.95 * SIZE, .01, 4); if (lie) o.up.set(0, 0, -1);
+  o.position.copy(c).addScaledVector(n, .4); o.lookAt(c); o.updateMatrixWorld(true); return { o, px: flatRender(o, rtWall, true).slice() };
 }
 function* painter(f, dabs) {
   const { o, px } = capture(f), p = V(), q = V(); f.root.updateMatrixWorld(true);
@@ -89,7 +89,7 @@ function* painter(f, dabs) {
   for (let i = 0; i < dabs; i++) {
     const t = i / dabs; f.skin(p); q.copy(p).project(o);
     const x = clamp((q.x + 1) * 128 | 0, 0, 255), y = clamp((q.y + 1) * 128 | 0, 0, 255), k = (y * 256 + x) * 4;
-    f.dab(p, lerp(.14, dabs > 500 ? .022 : .035, Math.sqrt(t)), [0, 1, 2].map(j => clamp(px[k + j] + off[j], 0, 255)));
+    f.dab(p, SIZE * lerp(.14, dabs > 500 ? .024 : .036, Math.sqrt(t)), [0, 1, 2].map(j => clamp(px[k + j] + off[j], 0, 255)));
     if (i % 4 === 3) yield;
   }
 }
@@ -98,13 +98,13 @@ function hideBot(f, taken) {
   for (let tries = 0; tries < 400; tries++) {
     const [x, z] = world.cell(any(world.reach)); f.stuck = null; f.pos.set(x, 0, z);
     if (taken.some(t => t.distanceTo(f.pos) < 3) || Math.hypot(x - world.def.entry[0], z - world.def.entry[1]) < 4) continue;
-    if (Math.random() < .12) { if (world.blocked(x, z, .05, .6, .8)) continue; f.yaw = any([0, 1, 2, 3]) * Math.PI / 2; f.setPose(any(['Lie flat', 'Lie star']), true); taken.push(f.pos.clone()); return; }
-    const w = world.face(f.pos, 2.5); if (!w || w.hi - w.lo < .9) continue;
-    const u = rand(w.lo + .35, w.hi - .35), y = Math.random() < .5 ? w.y0 : rand(w.y0, Math.max(w.y0, w.y1));
-    const at = V(); at[w.ax] = w.pl + w.sg * .1; at[w.o] = u; at.y = y;
-    const cx = at.x + (w.ax === 'x' ? w.sg * .2 : 0), cz = at.z + (w.ax === 'z' ? w.sg * .2 : 0);
-    if (world.blocked(cx, cz, y + .05, y + .95, .16, w.box) || taken.some(t => t.distanceTo(at) < 2.4)) continue;
-    const front = V(at.x + (w.ax === 'x' ? w.sg * 1.6 : 0), y + .6, at.z + (w.ax === 'z' ? w.sg * 1.6 : 0)); if (world.blocked(front.x, front.z, .3, 1.3, .1)) continue;
+    if (Math.random() < .12) { if (world.blocked(x, z, .05, .5, .55)) continue; f.yaw = any([0, 1, 2, 3]) * Math.PI / 2; f.setPose(any(['Lie flat', 'Lie star']), true); taken.push(f.pos.clone()); return; }
+    const w = world.face(f.pos, 2.5); if (!w || w.hi - w.lo < .6) continue;
+    const u = rand(w.lo + .24, w.hi - .24), y = Math.random() < .5 ? w.y0 : rand(w.y0, Math.max(w.y0, w.y1));
+    const at = V(); at[w.ax] = w.pl + w.sg * .068; at[w.o] = u; at.y = y;
+    const cx = at.x + (w.ax === 'x' ? w.sg * .14 : 0), cz = at.z + (w.ax === 'z' ? w.sg * .14 : 0);
+    if (world.blocked(cx, cz, y + .04, y + .64, .11, w.box) || taken.some(t => t.distanceTo(at) < 2.4)) continue;
+    const front = V(at.x + (w.ax === 'x' ? w.sg * 1.6 : 0), y + .4, at.z + (w.ax === 'z' ? w.sg * 1.6 : 0)); if (world.blocked(front.x, front.z, .3, 1.3, .1)) continue;
     f.stuck = w; f.pos.copy(at); f.yaw = Math.atan2(w.ax === 'x' ? w.sg : 0, w.ax === 'z' ? w.sg : 0); f.setPose(any(['Stand', 'Soldier', 'T-shape', 'Star', 'Diver', 'Teapot', 'Headstand', 'Wave', 'Arrow', 'Lunge', 'Flamingo']), true); f.lean2 = Math.random() < .35 ? rand(-1.2, 1.2) : 0; if (y <= w.y0 + .1) f.lean2 = 0; taken.push(at.clone()); return;
   }
 }
@@ -136,9 +136,9 @@ function water(dt) {
   for (let i = D.length - 1; i >= 0; i--) { const d = D[i]; d.t -= dt; if (d.t <= 0) { D.splice(i, 1); continue; } d.v.y -= d.g * dt; d.p.addScaledVector(d.v, dt); if (d.p.y < .02) { d.p.y = .02; d.v.set(0, 0, 0); } mat4.makeScale(d.s, d.s, d.s).setPosition(d.p); drops.setMatrixAt(n, mat4); drops.setColorAt(n++, tint.setRGB(d.c[0] / 255, d.c[1] / 255, d.c[2] / 255, THREE.SRGBColorSpace)); }
   drops.count = n; drops.instanceMatrix.needsUpdate = drops.instanceColor.needsUpdate = true;
   for (const m of marks) if (m.visible) { m.life -= dt; m.material.opacity = Math.min(.55, m.life * .2); m.position.y -= dt * .012; if (m.life <= 0) m.visible = false; }
-  if (ring.t < 1) { ring.t += dt * 1.9; ring.visible = ring.t < 1; ring.scale.setScalar(.2 + ring.t * 1.5); ring.material.opacity = 1 - ring.t; ring.lookAt(cam.getWorldPosition(V())); } else ring.visible = false;
+  if (ring.t < 1) { ring.t += dt * 1.9; ring.visible = ring.t < 1; ring.scale.setScalar(.15 + ring.t * 1.1); ring.material.opacity = 1 - ring.t; ring.lookAt(cam.getWorldPosition(V())); } else ring.visible = false;
   for (const f of G.figs) if (f.wash > 0) { // the paint runs off from the top down
-    f.wash -= dt; const p = V(), top = f.pos.y + 1.2 * (f.wash / .8); f.root.updateMatrixWorld(true); for (let i = 0; i < 9; i++) { f.skin(p); if (p.y > top - .15) f.dab(p, .13, f.washTo); }
+    f.wash -= dt; const p = V(), top = f.pos.y + 1.2 * SIZE * (f.wash / .8); f.root.updateMatrixWorld(true); for (let i = 0; i < 9; i++) { f.skin(p); if (p.y > top - .15) f.dab(p, .1, f.washTo); }
     if (Math.random() < .7) { f.skin(p); D.push({ p: p.clone(), v: V(0, -.4, 0), t: .7, s: rand(.015, .035), c: any(f.washCols), g: 7 }); } if (f.wash <= 0) f.fill(f.washTo);
   }
 }
@@ -167,16 +167,17 @@ function music() {
 
 // ---------- rounds
 const P = { yaw: 0, pitch: .25, dist: 3 }, keys = {}, joy = { x: 0, y: 0 };
+const far = () => W < H ? 2.1 : 2.3;
 const say = (t, s = 5) => { $('tip').textContent = t; G.tipT = s; };
 function clearFigs() { for (const f of everyone()) f.dispose(); G.figs = []; G.cleaner = null; D.length = 0; marks.forEach(m => { m.visible = false; }); }
-function newFig() { const f = new Fig(); scene.add(f.root); return f; }
+function newFig(detail) { const f = new Fig(SIZE, detail); scene.add(f.root); return f; }
 function begin() {
   audio(); store.set('map', map); store.set('mode', mode); clearFigs(); loadMap(map); $('menu').hidden = $('cover').hidden = true; $('hud').hidden = false; panel(null);
   const L = +$('level').value; shift = 0; G = { mode, L, phase: 'prep', figs: [], jobs: [], t: +$('prep').value || Infinity, tipT: 0, whistles: 0, sus: 0, color: [255, 75, 51], recent: [], camo: 0, next: .6, tool: 'brush' }; view();
-  P.yaw = .6; P.pitch = .22; P.dist = W < H ? 2.7 : 3; nozzle.visible = false; const taken = [];
+  P.yaw = .6; P.pitch = .22; P.dist = far(); nozzle.visible = false; const taken = [];
   if (mode === 'seek') { addBots(7, taken); G.phase = 'wait'; G.t = 5; G.total = 5; say('Eyes shut. Seven Blanks are painting themselves.', 6); G.p = null; seat(); }
   else {
-    const f = G.p = newFig(); G.figs.push(f); const s = world.cell(world.at(...world.def.start)); f.pos.set(s[0], 0, s[1]); f.yaw = P.yaw; taken.push(f.pos.clone()); addBots(4, taken);
+    const f = G.p = newFig(FINE); G.figs.push(f); const s = world.cell(world.at(...world.def.start)); f.pos.set(s[0], 0, s[1]); f.yaw = P.yaw; taken.push(f.pos.clone()); addBots(4, taken);
     say('Find a hiding spot. Walk up to a wall and tap Cling.', 8);
   }
   setColor(G.color, true); ui();
@@ -184,7 +185,7 @@ function begin() {
 function addBots(n, taken) { for (let i = 0; i < n; i++) { const f = newFig(); f.bot = true; hideBot(f, taken); f.animate(1, true); G.figs.push(f); G.jobs.push([f, null]); } }
 function seat() { const e = world.cell(world.at(...world.def.entry)); G.me = { pos: V(e[0], 0, e[1]), vy: 0 }; P.yaw = Math.atan2(e[0], e[1]); P.pitch = 0; }
 function startHunt() {
-  while (G.jobs.length) work(1e9); panel(null); G.figs.forEach(f => f.eyesOpen(false)); G.start = G.figs.length;
+  while (G.jobs.length) work(1e9); panel(null);  G.start = G.figs.length;
   if (G.mode === 'hide') {
     const c = G.cleaner = makeCleaner(), e = world.cell(world.at(...world.def.entry)); scene.add(c.root); c.pos.set(e[0], 0, e[1]);
     Object.assign(c, { route: [], state: 'go', wait: 0, bored: 0, look: 0, seen: new Map(), cool: 2 }); c.yaw = Math.atan2(-e[0], -e[1]); G.phase = 'hunt'; G.t = G.total = 150; G.blendStart = G.camo; say('The Cleaner is in. Hold still.', 5); tone(180, 90, .7, 'sawtooth', .2);
@@ -194,7 +195,7 @@ function startHunt() {
   ui();
 }
 function hunter() { G.p && (G.p.isPrey = true); G.phase = 'hunt'; G.t = G.total = [300, 240, 180][G.L]; G.tank = G.figs.length * 2 + [8, 5, 3][G.L]; G.next = 12; nozzle.visible = true; say('Look for edges that don’t line up, then spray.', 6); ui(); }
-function reveal(f, to = [255, 255, 255]) { f.washCols = f.sample(24).concat([blue]); f.washTo = to; f.wash = .8; f.eyesOpen(true); const c = f.center(V()); burst(c, 60, f.washCols, 2.6); ring.position.copy(c); ring.t = 0; sfx.found(); }
+function reveal(f, to = [255, 255, 255]) { f.washCols = f.sample(24).concat([blue]); f.washTo = to; f.wash = .8; const c = f.center(V()); burst(c, 60, f.washCols, 2.6); ring.position.copy(c); ring.t = 0; sfx.found(); }
 function caught(f) { f.out = true; reveal(f); f.stuck = null; f.turn = f.lean2 = 0; f.vy = 2.6; f.setPose('Star'); f.gone = 2.6; G.shake = .35; ui(); }
 function finish(win, title, text, stats) {
   if (G.phase === 'over') return; G.phase = 'over'; G.win = win; $('tip').textContent = ''; ui(); win ? sfx.win() : sfx.lose();
@@ -218,7 +219,7 @@ function cleaner(dt) {
   for (const f of prey) {
     const s = c.seen.get(f) || { sus: 0, blend: .5, t: 0 }; c.seen.set(f, s);
     const mid = f.center(V()), d = mid.distanceTo(eye), face = Math.abs(wrap(Math.atan2(mid.x - eye.x, mid.z - eye.z) - c.yaw));
-    s.see = d < 15 && face < .85 && (world.sees(eye, mid) || world.sees(eye, V(mid.x, mid.y + .4, mid.z)));
+    s.see = d < 15 && face < .85 && (world.sees(eye, mid) || world.sees(eye, V(mid.x, mid.y + .28, mid.z)));
     if (s.see) {
       s.t -= dt; if (s.t <= 0 && G.probe <= 0) { s.blend = blend(f, eye); s.t = .45; G.probe = .12; }
       const side = f.stuck ? lerp(.3, 1, Math.max(0, Math.cos(Math.atan2(eye.x - mid.x, eye.z - mid.z) - f.yaw))) : 1; // edge-on, a flat figure is hard to notice
@@ -264,14 +265,14 @@ function moveHider(dt) {
     const w = f.stuck, [ax, ay] = axes(); if (Math.hypot(ax, ay) < .08) return;
     const right = w.ax === 'x' ? -Math.cos(0) * w.sg * 1 : w.sg, n = f.pos.clone(); // right as seen by someone facing the wall
     const u = clamp(f.pos[w.o] + ax * right * 1.1 * dt, w.lo, w.hi), y = clamp(f.pos.y + ay * 1.1 * dt, w.y0, Math.max(w.y0, w.y1)); n[w.o] = u; n.y = y;
-    const cx = n.x + (w.ax === 'x' ? w.sg * .16 : 0), cz = n.z + (w.ax === 'z' ? w.sg * .16 : 0); if (!world.blocked(cx, cz, y + .08, y + .9, .13, w.box)) { f.pos.copy(n); f.moving = true; } return;
+    const cx = n.x + (w.ax === 'x' ? w.sg * .12 : 0), cz = n.z + (w.ax === 'z' ? w.sg * .12 : 0); if (!world.blocked(cx, cz, y + .06, y + .62, .09, w.box)) { f.pos.copy(n); f.moving = true; } return;
   }
-  const m = drive(f, dt, 2.7, .24, .95); if (m) { f.moving = true; f.walk = 1; f.yaw += clamp(wrap(m[2] - f.yaw), -dt * 12, dt * 12); if (f.pose !== 'Stand') { f.want = f.pose; f.setPose('Stand'); } } else if (f.want) { f.setPose(f.want); f.want = null; }
+  const m = drive(f, dt, 2.5, .17, .64); if (m) { f.moving = true; f.walk = 1; f.yaw += clamp(wrap(m[2] - f.yaw), -dt * 12, dt * 12); if (f.pose !== 'Stand') { f.want = f.pose; f.setPose('Stand'); } } else if (f.want) { f.setPose(f.want); f.want = null; }
 }
 function cling() {
-  const f = G.p; f.turn = 0; if (f.stuck) { const w = f.stuck; f.pos[w.ax] = w.pl + w.sg * .27; f.stuck = null; f.lean2 = 0; ui(); return; }
-  const w = world.face(f.pos, .95); if (!w) return say('Get closer to a wall or a big flat object.', 3);
-  f.stuck = w; f.vy = 0; if (f.want) { f.setPose(f.want); f.want = null; } f.pos[w.ax] = w.pl + w.sg * .1; f.pos[w.o] = clamp(f.pos[w.o], w.lo, w.hi); f.pos.y = clamp(f.pos.y, w.y0, Math.max(w.y0, w.y1));
+  const f = G.p; f.turn = 0; if (f.stuck) { const w = f.stuck; f.pos[w.ax] = w.pl + w.sg * .2; f.stuck = null; f.lean2 = 0; ui(); return; }
+  const w = world.face(f.pos, .85); if (!w) return say('Get closer to a wall or a big flat object.', 3);
+  f.stuck = w; f.vy = 0; if (f.want) { f.setPose(f.want); f.want = null; } f.pos[w.ax] = w.pl + w.sg * .068; f.pos[w.o] = clamp(f.pos[w.o], w.lo, w.hi); f.pos.y = clamp(f.pos.y, w.y0, Math.max(w.y0, w.y1));
   f.yaw = Math.atan2(w.ax === 'x' ? w.sg : 0, w.ax === 'z' ? w.sg : 0); P.yaw = f.yaw; P.pitch = .08; sfx.pick(); if (G.phase === 'prep') { if (!G.posed) { G.posed = true; panel('pose'); say('Swipe for more poses. Tap one to try it.', 6); } else say('Slide with the stick, even up the wall.', 5); } ui();
 }
 function whistle() { if (G.cd > 0) return; G.cd = 4; sfx.whistle(); if (G.phase !== 'hunt') return; const c = G.cleaner, d = c.pos.distanceTo(G.p.pos); if (d < 12) { G.whistles++; say('Cheeky. +50, and it heard you.', 3); } else say('Too far away to earn points.', 3); if (c.state !== 'spray') { c.chase = null; goTo(c, G.p.pos.x + rand(-3, 3), G.p.pos.z + rand(-3, 3)); } }
@@ -279,7 +280,7 @@ const ray = new THREE.Raycaster();
 function sprayNow() {
   if (G.phase !== 'hunt' || G.cd > 0) return; if (G.tank <= 0) return sfx.dry(); G.cd = .5; G.tank--; G.kick = 1; sfx.spray(); sfx.pump();
   const o = cam.getWorldPosition(V()), d = cam.getWorldDirection(V()); let wall = world.ray(o, d, 16); if (d.y < 0) wall = Math.min(wall, -o.y / d.y);
-  let hit = null; for (const [a, b] of [[0, 0], [.02, 0], [-.02, 0], [0, .025], [0, -.025]]) { ray.setFromCamera({ x: a / cam.aspect * 2, y: b * 2 }, cam); for (const f of G.figs) { if (f.out) continue; const h = ray.intersectObjects(f.meshes, false)[0]; if (h && h.distance < 16 && h.distance < wall + .35 && (!hit || h.distance < hit.d)) hit = { f, d: h.distance }; } if (hit) break; }
+  let hit = null; for (const [a, b] of [[0, 0], [.014, 0], [-.014, 0], [0, .018], [0, -.018]]) { ray.setFromCamera({ x: a / cam.aspect * 2, y: b * 2 }, cam); for (const f of G.figs) { if (f.out) continue; const h = ray.intersectObjects(f.touch, false)[0]; if (h && h.distance < 16 && h.distance < wall + .35 && (!hit || h.distance < hit.d)) hit = { f, d: h.distance }; } if (hit) break; }
   const L = hit ? hit.d : wall, at = o.clone().addScaledVector(d, L), g = G; jet(nozzle.localToWorld(V(0, 0, -.52)), at);
   setTimeout(() => {
     if (G !== g || G.phase !== 'hunt') return;
@@ -302,8 +303,8 @@ const toRgb = ([h, s, v]) => [5, 3, 1].map(n => { const k = (n + h * 6) % 6; ret
 function setColor(c, quiet, keep) { G.color = c.map(v => clamp(Math.round(v), 0, 255)); $('cur').style.background = hex(G.color); if (!keep) hsv = toHsv(G.color); $('sv').style.backgroundColor = hex(toRgb([hsv[0], 1, 1])); $('svDot').style.left = hsv[1] * 100 + '%'; $('svDot').style.top = (1 - hsv[2]) * 100 + '%'; $('hueDot').style.left = hsv[0] * 100 + '%'; if (!quiet) remember(); }
 function remember() { const h = hex(G.color); G.recent = [h, ...(G.recent || []).filter(x => x !== h)].slice(0, 6); $('recent').replaceChildren(...G.recent.map(x => { const b = document.createElement('button'); b.style.background = x; b.setAttribute('aria-label', 'Use ' + x); b.onclick = () => { setColor(unhex(x), true); tool('brush'); }; return b; })); }
 function tool(t) { G.tool = t; for (const [id, k] of [['tBrush', 'brush'], ['tPick', 'pick'], ['tErase', 'erase']]) $(id).setAttribute('aria-pressed', t === k); if (t === 'pick') say('Touch anything in the room to copy its colour.', 4); }
-const brushR = () => lerp(.007, .17, ($('size').value / 100) ** 1.7);
-const bodyHit = (x, y) => { ray.setFromCamera({ x: x / W * 2 - 1, y: 1 - y / H * 2 }, cam); return ray.intersectObjects(G.p.meshes, false)[0]?.point; };
+const brushR = () => lerp(.005, .115, ($('size').value / 100) ** 1.7);
+const bodyHit = (x, y) => { ray.setFromCamera({ x: x / W * 2 - 1, y: 1 - y / H * 2 }, cam); return ray.intersectObjects(G.p.touch, false)[0]?.point; };
 const px = r => r / (Math.tan(cam.fov / 114.6) * cam.position.distanceTo(G.p.center(V()))) * H / 2;
 function showBrush(x, y, on = true) { const e = $('ringc'); e.hidden = !on; if (!on) return; const r = Math.max(3, px(brushR())); e.style.cssText = `left:${x}px;top:${y}px;width:${r * 2}px;height:${r * 2}px;margin:${-r}px;`; }
 let lastPt = null;
@@ -316,7 +317,7 @@ function stroke(x, y, fresh) { // follow the finger across the skin, a dab every
 function setTurn(v) { const f = G.p; if (!f) return; f.turn = clamp(v, -Math.PI, Math.PI); $('turn').value = f.turn * 57.3; $('front').disabled = !f.turn; }
 function panel(p) {
   G.panel = p; $('paint').hidden = p !== 'paint'; $('poses').hidden = p !== 'pose'; $('hud').classList.toggle('painting', !!p); shift = p ? 1 : 0; view(); picker(false); showBrush(0, 0, false); if (G.p) setTurn(0);
-  if (p) P.dist = Math.min(P.dist, p === 'paint' ? (W < H ? 2 : 1.7) : 2.2); else if (G.p) P.dist = W < H ? 2.7 : 3;
+  if (p) P.dist = Math.min(P.dist, p === 'paint' ? (W < H ? 1.35 : 1.15) : 1.5); else if (G.p) P.dist = far();
   if (p === 'paint') tool(G.recent?.length ? 'brush' : 'pick'); if (p === 'pose') { $('tiltR').value = (G.p?.lean2 || 0) * 57.3; requestAnimationFrame(() => $('strip').querySelector('[aria-pressed=true]')?.scrollIntoView({ inline: 'center', block: 'nearest' })); } ui();
 }
 function picker(on) { $('picker').hidden = !on; $('sliders').hidden = on; $('cur').setAttribute('aria-expanded', on); }
@@ -325,7 +326,7 @@ dragOn($('sv'), (x, y) => { hsv = [hsv[0], x, 1 - y]; setColor(toRgb(hsv), true,
 
 // ---------- pose pictures, drawn once from the real figure
 function poseCards() {
-  const n = 120, t = target(n), sc = new THREE.Scene(), c = new THREE.OrthographicCamera(-.72, .72, .72, -.72, .1, 10), f = new Fig(), l = new THREE.DirectionalLight('#fff', 2.2); l.position.set(-2, 3, 4); sc.add(new THREE.AmbientLight('#cfd4ff', 1.5), l, f.root); c.position.set(1.5, 1, 4); c.lookAt(0, .5, 0);
+  const n = 120, t = target(n), sc = new THREE.Scene(), c = new THREE.OrthographicCamera(-.72, .72, .72, -.72, .1, 10), f = new Fig(1, .011), l = new THREE.DirectionalLight('#fff', 2.2); l.position.set(-2, 3, 4); sc.add(new THREE.AmbientLight('#cfd4ff', 1.5), l, f.root); c.position.set(1.5, 1, 4); c.lookAt(0, .5, 0);
   f.lit.color.set('#fff'); R3.setClearColor(0, 0); const sh = R3.shadowMap.enabled; R3.shadowMap.enabled = false;
   $('strip').replaceChildren(...Object.keys(POSES).map(k => {
     f.setPose(k, true); const lie = Math.abs(POSES[k].rx || 0) > 1.2; f.yaw = lie ? 1.2 : 0; f.animate(1, true); const m = f.center(V()); c.position.set(m.x + 1.2, m.y + (lie ? 2.6 : .7), m.z + 4); c.lookAt(m.x, m.y + (lie ? 0 : .06), m.z);
@@ -345,13 +346,13 @@ canvas.addEventListener('pointerdown', e => {
 function loupe(q) { const c = pickAt(q.x, q.y); setColor(c, true); const l = $('loupe'); l.hidden = false; l.style.left = q.x + 'px'; l.style.top = q.y + 'px'; l.style.borderColor = hex(c); const g = l.firstElementChild.getContext('2d'), im = g.createImageData(11, 11); for (let y2 = 0; y2 < 11; y2++) im.data.set(rtPick.buf.subarray((10 - y2) * 44, (11 - y2) * 44), y2 * 44); for (let i = 3; i < 484; i += 4) im.data[i] = 255; g.putImageData(im, 0, 0); }
 canvas.addEventListener('pointermove', e => {
   const q = ptr.get(e.pointerId); if (!q) return; const dx = e.clientX - q.x, dy = e.clientY - q.y; q.x = e.clientX; q.y = e.clientY;
-  if (q.act === 'pinch') { const [a, b] = [...ptr.values()]; if (!b) return; const d = Math.hypot(a.x - b.x, a.y - b.y); if (pinch) P.dist = clamp(P.dist * pinch / d, .55, 5); pinch = d; P.yaw -= dx * .003; P.pitch = clamp(P.pitch + dy * .003, -.35, 1.35); return; }
+  if (q.act === 'pinch') { const [a, b] = [...ptr.values()]; if (!b) return; const d = Math.hypot(a.x - b.x, a.y - b.y); if (pinch) P.dist = clamp(P.dist * pinch / d, .38, 5); pinch = d; P.yaw -= dx * .003; P.pitch = clamp(P.pitch + dy * .003, -.35, 1.35); return; }
   if (q.act === 'pick') return loupe(q); if (q.act === 'paint') { for (const o of e.getCoalescedEvents?.() || []) stroke(o.clientX, o.clientY); return void stroke(q.x, q.y); }
   const k = first() ? .0052 : .0065; P.yaw -= dx * k; P.pitch = clamp(P.pitch + (first() ? -1 : 1) * dy * k, first() ? -1.2 : -.35, 1.35);
 });
 const up = e => { const q = ptr.get(e.pointerId); if (!q) return; ptr.delete(e.pointerId); if (q.act === 'pick') { $('loupe').hidden = true; if (G.phase === 'prep' || G.phase === 'hunt') { remember(); sfx.pick(); tool('brush'); say('Now rub it onto your figure. Use Turn to reach your back.', 4); } } lastPt = null; showBrush(0, 0, false); };
 canvas.addEventListener('pointerup', up); canvas.addEventListener('pointercancel', up);
-canvas.addEventListener('wheel', e => { P.dist = clamp(P.dist * (1 + e.deltaY * .001), .55, 5); }, { passive: true }); canvas.addEventListener('contextmenu', e => e.preventDefault());
+canvas.addEventListener('wheel', e => { P.dist = clamp(P.dist * (1 + e.deltaY * .001), .38, 5); }, { passive: true }); canvas.addEventListener('contextmenu', e => e.preventDefault());
 const st = $('stick'); let sid = null;
 const joyTo = e => { const b = st.getBoundingClientRect(), x = (e.clientX - b.left) / b.width * 2 - 1, y = (e.clientY - b.top) / b.height * 2 - 1, L = Math.max(1, Math.hypot(x, y)); joy.x = x / L; joy.y = -y / L; st.firstElementChild.style.transform = `translate(${joy.x * 36}px,${-joy.y * 36}px)`; };
 st.addEventListener('pointerdown', e => { audio(); sid = e.pointerId; try { st.setPointerCapture(sid); } catch { } joyTo(e); }); st.addEventListener('pointermove', e => e.pointerId === sid && joyTo(e));
@@ -387,11 +388,10 @@ function menu() {
   $('mapsel').replaceChildren(...Object.entries(MAPS).map(([k, m]) => btn(k, k === map, m.name, () => { map = k; menu(); diorama(); })));
   const b = store.get('best.' + map, 0); $('best').textContent = b ? `Best hide here: ${b}` : MAPS[map].blurb;
 }
-function diorama() { // the menu picture: a few Blanks mid-paint, with the Cleaner behind them
+function diorama() { // the menu picture: a few Blanks mid-paint
   clearFigs(); loadMap(map); G = { phase: 'menu', figs: [], jobs: [], panel: null }; shift = 0; view(); addBots(4, []);
   const c = world.def.cam, d = V(c[3] - c[0], 0, c[5] - c[2]).normalize(), s = V(-d.z, 0, d.x), put = (f, a, b) => { f.pos.set(c[0], 0, c[2]).addScaledVector(d, a).addScaledVector(s, b); f.yaw = Math.atan2(c[0] - f.pos.x, c[2] - f.pos.z); f.animate(1, true); };
-  [['Teapot', 3.3, -.85, 0], ['Star', 3.6, .1, 300], ['Stand', 3.2, .92, 70]].forEach(([p, a, b, n]) => { const f = newFig(); f.setPose(p, true); put(f, a, b); G.figs.push(f); if (n) G.jobs.push([f, null, n]); });
-  G.cleaner = makeCleaner(); scene.add(G.cleaner.root); put(G.cleaner, 5, -.75);
+  [['Teapot', 2.25, -.58, 0], ['Star', 2.45, .06, 300], ['Wave', 2.15, .62, 70]].forEach(([p, a, b, n]) => { const f = newFig(); f.setPose(p, true); put(f, a, b); G.figs.push(f); if (n) G.jobs.push([f, null, n]); });
 }
 function toMenu() { nozzle.visible = false; $('hud').hidden = $('cover').hidden = true; $('cross').hidden = true; $('menu').hidden = false; diorama(); menu(); }
 $('play').onclick = begin;
@@ -399,16 +399,16 @@ $('play').onclick = begin;
 // ---------- frame
 function work(ms) { const end = performance.now() + ms; while (G.jobs?.length && performance.now() < end) { const j = G.jobs[0]; j[1] ||= painter(j[0], j[2] || (G.phase === 'menu' ? 300 : LEVEL[G.L].bot)); if (j[1].next().done) G.jobs.shift(); else if (ms < 1e8) G.jobs.push(G.jobs.shift()); } }
 function placeCam(dt) {
-  if (G.phase === 'menu') { const c = world.def.cam, a = performance.now() / 9000; const d = V(c[3] - c[0], 0, c[5] - c[2]).normalize(), k = Math.sin(a) * .35; cam.position.set(c[0] - d.z * k, 1.15, c[2] + d.x * k); cam.lookAt(c[0] + d.x * 2.4, .72, c[2] + d.z * 2.4); return; }
+  if (G.phase === 'menu') { const c = world.def.cam, a = performance.now() / 9000; const d = V(c[3] - c[0], 0, c[5] - c[2]).normalize(), k = Math.sin(a) * .35; cam.position.set(c[0] - d.z * k, 1, c[2] + d.x * k); cam.lookAt(c[0] + d.x * 2.4, .22, c[2] + d.z * 2.4); return; }
   if (G.tour?.length && G.phase === 'over') { // show where the last ones were
-    const k = G.tour[0]; k.t = (k.t || 0) + dt; const f = k.f, c = f.center(V()), lie = Math.abs(f.goal.rx || 0) > 1.2, a = f.yaw + .5 - k.t * .25, n = V(Math.sin(a), lie ? 1 : .25, Math.cos(a)), L = Math.min(2.4, world.ray(c.clone().addScaledVector(n, .25), n.clone().normalize(), 2.6)); cam.position.copy(c).addScaledVector(n.normalize(), Math.max(.8, L)); cam.rotation.order = 'XYZ'; cam.lookAt(c);
+    const k = G.tour[0]; k.t = (k.t || 0) + dt; const f = k.f, c = f.center(V()), lie = Math.abs(f.goal.rx || 0) > 1.2, a = f.yaw + .5 - k.t * .25, n = V(Math.sin(a), lie ? 1 : .25, Math.cos(a)), L = Math.min(1.7, world.ray(c.clone().addScaledVector(n, .25), n.clone().normalize(), 2.6)); cam.position.copy(c).addScaledVector(n.normalize(), Math.max(.6, L)); cam.rotation.order = 'XYZ'; cam.lookAt(c);
     if (k.t > .75 && !k.done) { k.done = true; reveal(f, [255, 90, 60]); pop('Here all along'); } if (k.t > 1.7 && G.tour.length > 1) G.tour.shift(); return;
   }
   G.kick = Math.max(0, (G.kick || 0) - dt * 3.2); G.shake = Math.max(0, (G.shake || 0) - dt);
   if (first()) { const k = G.kick, walk = (G.me.w || 0) * 6.28, por = W < H; nozzle.position.set((por ? .1 : .2) + Math.sin(walk) * .006, (por ? -.15 : -.16) + Math.abs(Math.cos(walk)) * .006 - k * .012, -.38 + k * k * .07); nozzle.rotation.set(k * k * .22, .07, 0); gun.pump.position.z = Math.sin(clamp(1 - k, 0, 1) * Math.PI) * (k > 0 ? .09 : 0); const q = clamp(G.tank / (G.start * 2 + [8, 5, 3][G.L]) || 0, .02, 1); gun.water.scale.y = q; gun.water.position.y = .05 + q * .06;
     cam.position.copy(G.me.pos); cam.position.y += 1.5; cam.rotation.set(P.pitch + k * k * .025 + rand(-1, 1) * G.shake * .03, P.yaw + rand(-1, 1) * G.shake * .03, 0, 'YXZ'); return; }
-  if (!G.p) return; const t = G.p.center(V()); t.y += .06; const d = V(Math.sin(P.yaw) * Math.cos(P.pitch), Math.sin(P.pitch), Math.cos(P.yaw) * Math.cos(P.pitch));
-  let L = Math.max(.35, world.ray(t.clone().addScaledVector(d, .12), d, P.dist + .2) - .1); const S = world.def.size; if (d.y < 0) L = Math.min(L, (t.y - .08) / -d.y); G.cl = L < (G.cl ?? L) ? L : lerp(G.cl ?? L, L, 1 - Math.exp(-dt * 8)); cam.position.copy(t).addScaledVector(d, G.cl); cam.rotation.order = 'XYZ'; cam.lookAt(t);
+  if (!G.p) return; const t = G.p.center(V()); t.y += .04; const d = V(Math.sin(P.yaw) * Math.cos(P.pitch), Math.sin(P.pitch), Math.cos(P.yaw) * Math.cos(P.pitch));
+  let L = Math.max(.28, world.ray(t.clone().addScaledVector(d, .1), d, P.dist + .1) - .02); const S = world.def.size; if (d.y < 0) L = Math.min(L, (t.y - .08) / -d.y); G.cl = L < (G.cl ?? L) ? L : lerp(G.cl ?? L, L, 1 - Math.exp(-dt * 8)); cam.position.copy(t).addScaledVector(d, G.cl); cam.rotation.order = 'XYZ'; cam.lookAt(t);
 }
 let last = performance.now(), slow = 0;
 function step(dt) {
